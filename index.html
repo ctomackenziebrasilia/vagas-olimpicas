@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Painel de Vagas Olímpicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Visual: guia "CTO Mackenzie Brasília" (tokens + classes ui-*). Estrutura pensada para o painel: navegação por seções no topo, conteúdo em uma coluna, relatório em página única com índice. */
+:root{
+  --cto-navy:#002855; --cto-navy-hover:#003a75; --cto-red:#a6192e; --cto-red-soft:#fbeef0;
+  --bg:#f3f5f9; --surface:#fff; --soft:#f1f5f9; --seg-bg:#edf1f6; --hover-row:#f8fafc;
+  --line:#e2e8f0; --line-row:#eef2f6; --line-strong:#cbd5e1; --sheet-border:#d0d7de;
+  --ink:#0f172a; --ink-2:#1e293b; --ink-3:#334155; --ink-4:#475569; --muted:#64748b; --placeholder:#94a3b8;
+  --chip-bg:#eaf0f8; --card-label-bg:#dce4ef; --card-value-bg:#f4f6f9;
+  --success:#047857; --success-bg:#ecfdf5; --success-line:#a7f3d0; --success-ink:#065f46;
+  --warn-bg:#fffbeb; --warn-line:#fde68a; --warn-ink:#92400e; --wait-ink:#b45309;
+  --error-bg:#fef2f2; --error-line:#fecaca; --error-ink:#991b1b;
+  --honor-bg:#d9e1f2; --honor-ink:#1f4e78;
+  --shadow-seg:0 1px 3px rgba(15,23,42,.12); --shadow-toast:0 18px 40px -12px rgba(15,23,42,.5); --focus-ring:0 0 0 3px rgba(0,40,85,.12);
+  --radius-sm:6px; --radius-md:8px; --radius-lg:10px; --radius-xl:12px; --radius-pill:9999px;
+  --font-sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:120px}
+body{margin:0;font-family:var(--font-sans);background:var(--bg);color:var(--ink);font-size:13px;line-height:1.5}
+a{color:var(--cto-navy)}
+h1,h2,h3{margin:0}
+[hidden]{display:none!important}
+
+/* ---- componentes do guia ---- */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--radius-lg);white-space:nowrap;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;text-decoration:none}
+.ui-btn:hover{background:var(--soft)}
+.ui-btn:focus-visible,.ui-seg-btn:focus-visible,.row:focus-visible,.tab:focus-visible,.nav-btn:focus-visible,summary:focus-visible{outline:2px solid var(--cto-navy);outline-offset:2px}
+.ui-btn-primary{background:var(--cto-navy);border-color:var(--cto-navy);color:#fff}
+.ui-btn-primary:hover{background:var(--cto-navy-hover)}
+.ui-btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:var(--radius-md)}
+.ui-btn[disabled]{opacity:.5;cursor:default}
+.ui-count{display:inline-block;min-width:20px;height:20px;padding:0 6px;border-radius:var(--radius-pill);font-size:11px;font-weight:700;line-height:18px;background:var(--soft);color:var(--ink-3);text-align:center;border:1px solid var(--line)}
+.ui-link{font:inherit;font-size:12px;font-weight:600;color:var(--cto-navy);cursor:pointer;background:none;border:0;padding:0;text-decoration:underline}
+.ui-label{font-size:12px;font-weight:600;color:var(--ink-4)}
+.ui-help{font-size:12px;color:var(--muted);line-height:1.5}
+.ui-input{width:100%;height:38px;padding:0 12px;border-radius:var(--radius-lg);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+select.ui-input{padding-right:28px;cursor:pointer}
+.ui-input:focus{border-color:var(--cto-navy);box-shadow:var(--focus-ring)}
+.ui-input::placeholder{color:var(--placeholder)}
+.ui-input.lg{height:46px;font-size:15px;padding:0 14px}
+.ui-seg{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;background:var(--seg-bg);border-radius:var(--radius-xl)}
+.ui-seg-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.ui-seg-btn:hover{color:var(--ink)}
+.ui-seg-btn.is-active{background:var(--surface);color:var(--cto-navy);box-shadow:var(--shadow-seg)}
+.ui-section-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ui-chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:var(--radius-pill);background:var(--chip-bg);color:var(--cto-navy);font-size:12px;font-weight:600;white-space:nowrap;text-decoration:none}
+.ui-pill{display:inline-flex;align-items:center;min-height:24px;padding:3px 10px;border-radius:var(--radius-pill);font-size:11px;font-weight:700;line-height:1.3;border:1px solid transparent;white-space:nowrap}
+.ui-pill-ok{background:var(--success-bg);color:var(--success);border-color:var(--success-line)}
+.ui-pill-wait{background:var(--warn-bg);color:var(--wait-ink);border-color:var(--warn-line)}
+.ui-pill-info{background:var(--honor-bg);color:var(--honor-ink)}
+.ui-pill-off{background:var(--soft);color:var(--ink-3);border-color:var(--line)}
+.ui-pill-error{background:var(--error-bg);color:var(--error-ink);border-color:var(--error-line)}
+.ui-alert{font-size:13px;padding:10px 12px;border-radius:var(--radius-lg);border:1px solid;line-height:1.5}
+.ui-alert-warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+.ui-alert-error{background:var(--error-bg);border-color:var(--error-line);color:var(--error-ink)}
+.ui-alert-ok{background:var(--success-bg);border-color:var(--success-line);color:var(--success-ink)}
+.ui-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);min-width:0;overflow-wrap:anywhere}
+.ui-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;max-width:420px;padding:12px 16px;border-radius:var(--radius-xl);background:var(--ink);color:#fff;font-size:13px;font-weight:500;box-shadow:var(--shadow-toast);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.ui-toast.show{opacity:1}
+.ui-toast-dot{width:8px;height:8px;border-radius:var(--radius-pill);background:#34d399}
+.ui-logo-mark{width:38px;height:38px;border-radius:var(--radius-pill);object-fit:contain;flex-shrink:0}
+.ui-app-title{font-weight:700;font-size:15px;color:var(--cto-navy);letter-spacing:-.01em;line-height:1.2}
+.ui-app-subtitle{font-size:12px;color:var(--muted);line-height:1.3}
+.ui-status{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--soft);color:var(--ink-3);font-size:12px;font-weight:500;white-space:nowrap}
+.ui-status-dot{width:8px;height:8px;border-radius:var(--radius-pill);background:#10b981}
+
+/* ---- estrutura do painel ---- */
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top-in{max-width:1120px;margin:0 auto;padding:0 20px}
+.bar1{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -4px}
+.tab{display:inline-flex;align-items:center;gap:6px;padding:10px 12px 11px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.is-active{color:var(--cto-navy);border-bottom-color:var(--cto-red)}
+.main{max-width:1120px;margin:0 auto;padding:22px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.main>*{min-width:0}
+.ph-title{font-size:20px;font-weight:700;color:var(--cto-navy);line-height:1.25}
+.page-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.sec{display:grid;gap:10px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sec-head h2{font-size:15px;font-weight:700;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+/* linhas de lista dentro de um cartão */
+.list>.row:last-child{border-bottom:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line-row);text-decoration:none;color:inherit}
+a.row:hover{background:var(--hover-row)}
+.row .t{font-size:14px;font-weight:600;color:var(--ink)}
+.row .t small{font-size:12px;font-weight:400;color:var(--muted)}
+.row .m{font-size:12px;color:var(--muted)}
+.row .r{display:flex;align-items:center;gap:8px;justify-self:end}
+.row.dated{grid-template-columns:64px minmax(0,1fr) auto}
+.dt{font-weight:700;color:var(--cto-navy);font-size:13px;line-height:1.2}
+.dt small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.past{opacity:.55}
+/* prazo */
+.dl{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px;border-bottom:1px solid var(--line-row);text-decoration:none;color:inherit}
+.dl:last-child{border-bottom:0}
+.dl:hover{background:var(--hover-row)}
+.dl .n{font-size:26px;font-weight:700;color:var(--cto-red);line-height:1;text-align:center}
+.dl .n small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:4px}
+/* resumo em cartões (padrão da planilha) */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sum .ui-card{overflow:hidden;display:flex;flex-direction:column}
+.sum .lb{font-size:12px;font-weight:600;color:var(--cto-navy);padding:7px 12px;background:var(--card-label-bg)}
+.sum .vl{flex:1;font-size:20px;font-weight:700;color:var(--cto-red);padding:8px 12px 10px;background:var(--card-value-bg);line-height:1.25}
+.sum .vl.txt{font-size:14px;color:var(--cto-navy)}
+/* tabelas */
+.tw{overflow-x:auto;border:1px solid var(--sheet-border);border-radius:var(--radius-xl);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--cto-navy);color:#fff;text-align:left;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:8px 12px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line-row);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.sig{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:var(--radius-sm);background:var(--soft);border:1px solid var(--line);color:var(--ink-3);font-size:11px;font-weight:700}
+.sigs{display:flex;flex-wrap:wrap;gap:5px}
+.afim{font-size:11px;font-weight:700;color:var(--wait-ink)}
+/* relatório */
+.rep-head{padding:16px;display:grid;gap:12px}
+.rep-title{font-size:20px;font-weight:700;color:var(--cto-navy);line-height:1.25}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.toc{position:sticky;top:106px;z-index:10;background:var(--bg);padding:6px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.toc a{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;text-decoration:none}
+.toc a:hover{background:var(--soft)}
+.box{padding:14px 16px;display:grid;gap:10px}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chk li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+.chk li::before{content:"";width:16px;height:16px;border:1.5px solid var(--cto-navy);border-radius:4px;flex-shrink:0;margin-top:2px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px 16px;border-bottom:1px solid var(--line)}
+.field{display:grid;gap:4px}
+details.course{border-bottom:1px solid var(--line-row)}
+details.course:last-child{border-bottom:0}
+details.course>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 16px}
+details.course>summary::-webkit-details-marker{display:none}
+details.course>summary:hover{background:var(--hover-row)}
+details.course>summary .t{font-size:13.5px;font-weight:600;color:var(--ink)}
+details.course>summary .t::before{content:"▸";display:inline-block;width:14px;color:var(--muted);transition:transform .15s}
+details.course[open]>summary .t::before{transform:rotate(90deg)}
+details.course[open]>summary .t{color:var(--cto-red)}
+details.course .in{padding:0 16px 14px}
+.hit{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-ink)}
+.empty{padding:22px 16px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink-2);font-size:14px;margin-bottom:2px}
+.grp{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.grp:first-child{border-radius:var(--radius-xl) var(--radius-xl) 0 0}
+.bnav{display:none}
+.hbtns{display:flex;align-items:center;gap:8px}
+/* entrada (senha) */
+.gate{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+.gate form{width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 22px;display:grid;gap:12px;box-shadow:0 30px 60px -20px rgba(15,23,42,.25);text-align:center}
+.gate img{width:64px;height:64px;margin:0 auto 2px;border-radius:9999px}
+.gate h1{font-size:17px;font-weight:700;color:var(--cto-navy)}
+.gate p{margin:0;font-size:13px;color:var(--muted)}
+.gate .err{font-size:12.5px;font-weight:600;color:var(--cto-red);min-height:1.2em}
+/* lista de sugestões própria (no lugar da lista padrão do navegador) */
+.cbx{position:relative;flex:1;min-width:0}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-lg);box-shadow:0 12px 28px -10px rgba(15,23,42,.3);max-height:320px;overflow-y:auto}
+.sug li{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:var(--radius-md);cursor:pointer;font-size:13px}
+.sug li b{color:var(--cto-navy);flex-shrink:0}
+.sug li span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug li[aria-selected="true"],.sug li:hover{background:var(--chip-bg)}
+.print-toc{display:none}
+
+@media (max-width:860px){
+  .two{grid-template-columns:minmax(0,1fr)}
+  .filters{grid-template-columns:minmax(0,1fr)}
+  .tabs,.ui-status,.ui-app-subtitle{display:none}
+  .segwrap{grid-auto-flow:row;width:100%}
+  .toc{top:60px}
+  html{scroll-padding-top:110px}
+  .main{padding:16px 16px 90px}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--surface);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom,0)}
+  .nav-btn{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;text-decoration:none}
+  .nav-btn i{width:22px;height:3px;border-radius:2px}
+  .nav-btn.is-active{color:var(--cto-navy)} .nav-btn.is-active i{background:var(--cto-red)}
+  .dl{grid-template-columns:64px minmax(0,1fr)} .dl .r{grid-column:2}
+  .row{grid-template-columns:minmax(0,1fr)} .row .r{justify-self:start}
+  .row.dated{grid-template-columns:56px minmax(0,1fr)} .row.dated .r{grid-column:2}
+}
+@media (max-width:639.98px){
+  .ui-input{font-size:16px;height:42px}
+  .ui-btn{height:42px}
+  .ui-logo-mark{width:34px;height:34px}
+  .hbtns .ui-btn{height:32px;padding:0 10px}
+}
+@page{margin:14mm}
+@media print{.top,.toc,.bnav,.acts,.filters,.noprint,.gate,.ui-toast,.sug{display:none!important} body{background:#fff;font-size:11pt} .main{padding:0;max-width:none} .ui-card{border-color:#cbd5e1} details.course{break-inside:avoid} details.course>summary .t::before{content:""} .print-toc{display:block;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius-xl)} .print-toc ol{margin:6px 0 0;padding-left:20px} th{-webkit-print-color-adjust:exact;print-color-adjust:exact} .sum .lb,.sum .vl{-webkit-print-color-adjust:exact;print-color-adjust:exact} a{text-decoration:none}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden><form id="gateForm" autocomplete="off">
+ <img src="data:image/webp;base64,UklGRgAXAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSGkDAAABCrrWtimSm+qaHtHoBsBiuA4z2+FiTBHdi0GUGqI9zhhysWTmTMwszVTXOVvTu9Nd/zr+vv+PCAeO5LYN72heKFnujfkBmsKXBIDdry0d/fKnyw/6kWr46cujS6/trq9WThQdpraxD07djiPATmFsd0pokU85YP/C949iQhgA1bAhwMCER7qw3wGdIpcq3195GMlBf3XeEYCgRvLhyvtlFqHA9vmLKWMVGwBmJC/Oq0On5ax33bk/I0M90ywRSJ3rOl+0m33nXKQFtgQYeU5bTBbqdn9SV20K3d3WkB6YvhoD2DIA6rSDb6Vb73ikMQOMPN5roVeJI2fioGIWwHjmiCsb+8vX2Wc2KGENaZh6xgEzwoipRjTMsArMClSccdbIQ8XMQGhAw8TQ+NlpnBiRHbz4fFjnl89fHGmhHoduxkARAG/qCBd4wW3n44BCYDwPX6yfOxn7FAPlyXVTionkkjixDn2x40aAJANu7Cj82vHzaBQFI9YMijeSS+Mba7Dwm36SaNhUH1Axk1weUQsFev9VQZ6h0l4xFErMpigxzKIcmnR/SVFi0G4x1P4OV10kqanZ44uqL9MUtpoh9jyKlUwDH+1xvsRCVAqFEs48fowDqWaE83jhsdTfJKjmMJ6i3ACHj+S2kMqP4E/HINdA9S/cldtCgnft9eSSqcuSe5JGPSrdjn7FINlA/Um6/XRZepfLDygc1pduyv99qHiX30X+QPKva/n3Jfn3VfnPBfnPNfnPZfnvFeLfizbAe53891Lp79Ub4LvA5H/XiP8uk/9dKf27eAN818uvS4ivq8ivC4mva4mvy8mvK4qvi4qv68qvS4uvq2+8/wWAEhNxIIAwTrgSGJEzMb9E4EzyBsx9h0U17A049SzvcoyYSt6IL1/Pef0pYckb8siZbMPDeOZIYwc66B2PeXoZebwHRXN4YPpqbP8uC1CnHTzaQNFxuz+JtFYFjNTdrlO4lqDAO+eSaFOdU4cO2kPhXXfuz8jQxhkGC6TOdZ2vZVtMbp+/GMlBswTMSF6c13WzbQ2J8v2VhynRH+1uhaBG8uHK+6UbHjOLwP6F7x/VDi5Q1edF7ZR4pAv7XV3lEd4Bu8c+OHV7lImdwthuB/hVlRMsCQC7X1s6+uVPlx/0I9Xw05dHl17bXV+thgAAVlA4IHATAACwQQCdASpgAGAAPi0QhkKhoQ2Oj0QMAWJbAC7OgFV3jN9G8yyp/3T8e8ScVDsK/e+t3+7eoj8x+wH+pPnDfrl7oPMH+0P7Ve8p/n/2M9zX+U9Qv+zf7T0xvYs/bz2EP1s9Mb9uPg2/bf90PgR/XP/udYBwAH0AfEXuk/DfkB5x/jPzD9r/IX92f8h8R2Wvpt/ovRH+Ofaf7p/cf2n/tf7sfIf+A8J/gP/G/kv/O/kC/GP5r/dfyc/K/jutZ/wH+i9QL1f+ff4b+7ft7/kP2u9nP+q9APsB/pPcA/kv8x/wv5Rf3f/7/TP+K/w/i0fZP8P/xf7N8AH8x/qX+Q/uv7Xf43///av+/f8X/C/6H/n/332m/mv9p/1399/eH/EfYJ/IP5t/i/7R/jP+j/gv///yvuX9gH7Mexl+pzrUB+JNya5yP89bXarrGjITLwSuN1iXcocWCO154iYOkrz+HH67+diHsUQJpb93lFodIAHlYoPUjWuX0vVsBruFKWRtF3xcDeWO2338FWgObWwS18M9bdBrypa9jJY7ZxFYC2bYb7qSUgBaB4Kh1iizqhgOHTN+E+Y+aylm/sdFO7RvtU00FYZy73kJY7wPG+XgFlVwEfty9fvOAEYS3WajPA4vkmoOAi0ca/1iBnDPaKrFXIV4zO9gnowDTSOOFT0Fn7LCdM6GQJJxQrRQCyuV+a+G/REjK116rIAA/v7kOH7/XEZXFYLM38i90wZn3XsU71LvuVGrcwHkausEjNc3CW8aoBMQldBGhAyC09bZQrvdmEg+Yvb+GoSYUf1W5LFkeoOUMOgLKIuP+75pD+eKnUzBRq87Ud3gi96XMfj5r/anCIqS9QiZJwqxHUVfef4ZnITHsXcg8uceJBADuJb03hfvHQoiqzfB86IjrgeCYrbYiaH6goxZ0sFCAwotaiwE6ZBDV62zaSRPVSwldvfq3NKIU0Z/M8SfpEHAKTKbujbLr40aYKrVAXNtpZVfUyQ/iXDUlmldhtXufioJNb7CGlh/YMtlAMR2VmE+zFTSbSxFSUb20hPvB1pRaAhuGDThSc5gbN/E0ag/9sJrOD7tFAYrHtC6zhI655uxGsD/2OC2NzeNeRgvoAmkAS2wjA+elS6hRw7s84E7oiewzBB+6TJZ5DPsHdNcKFEgtN9+eBn03vfMd1HiD/4+LiSEZ88rHfbM7hsEhpFR98Cv3f76UuePos9tCfcdVI13ozWu6mD8mN+iL1q85AGWzCg/ZyZtNvdvfRoA2+TXHwUEOy17PlSyHf1jRxzwUCFxlNN1nk6+qEsj/RvW/OXt71vlw/PjkDOip8ct2ywYubV5ghvNSOu+7Y+TI15KAscSn9VO8vOTcgmjeY46nphXw2m6TqgjYjhQE3b7taFHtc1VDLeNzkLymOYTNkSjIwlwkYD02mb56DrUjnKtxLOPMUFTA9VdsV9NgR1Da4ZWbbuzzWKQfpJsnhbY8UsPL/E//TvoIYZ0VtPdzi7l4Bi7wP8XdEa0mc+1S8xX9vGXLL9wD2XH5CnkUVxF3eMUkBg/9yHBKRRSsumFwKZXiXLnnO/lEYZjbWOlYnDjQTVkTGQZNp3NB+B/kkfXkTWHp24fxyOf7/4vJpN9q12+xHGHXcz5C3pGXJ4OIzqrbxA28FrkKJ7mQ+5CE83DcDYvUv0jt8m+tm/HGBBGBhJ7t0QBbaMtycVxG4wJeeGD3UUyVWBMMd56tTAvpIC7w/byhSLmkH+V35FevLMylOF4CHCS/GDwhV0JnQ6iXWBqNJY16Xuxc6guNHvVW2CfR5kaXlhuiX8HTY5FyjtY60da/wOpqKgfZ1YEalWFyjerLCpVSIM3EQ55MBnFhcpDGV8/wtwIMG5YciHvH0s+NsoNqsLijwE0td7hIZDf+jml7TF/RIFA3IH0kONHmhzhalgtntdG9z2voPV/bSkJuu5NggoLMkjfI8lNPTR9tv2GOXTixOP1H0rd8BSlGCHsvqER2U8jyD+o8gX+sSrMhCK2oRXCY9DXxzXDJaxo5ykl+X6hgljUshmHMYHlKjhNnCB0SFxKvmzEINdN3Umt7D2H2ydZmPDkURGfGruofjCBawuaRPU8h0o6mDoO72W7az/+GmJz8pq0L6w2tJwKn/ElCAg/mdKrlf32wwGttYG/WEWZNh/2ruOp82rooCf5vprAgpDpAJtKGV4JyTJR0Kd/El7JpP+TGHZIyH9w64CaeG6CrSkrvUaHPDI7POTwsYoXtmj6LqfCZl0jYWAGTfwM+iySP0r69MIi2Z2kDIeSPD9nVyYrw/10Qoe8q/TiEJjvXzmjc4gCzOiPOPtCqWjE3Yj/P5j0BooPnASrS6KHPvnvM+RF0BxLHRkVSSok+eWdn/frGdRRTN8aI1ZBBMttGfArXgb/GOpT7nnFVcDU7vNmzwafzKtAvtit4eIhJ+8mKnH3o8alhyB18Pg141EfZJ8kJ4GMnMJf0lJ/F4eQSezfeqBrXC+8tmIwD+sSqyrWLQYZ51czPrlPil5CxuvuqRvDG3/DUmD/Npsnvd2gq+ehgSxOHd17oTXd961yxmsmB/63wUo/XfXkqUIpc3TBjzJp5ytNcNgtFkjL5mvo9XD0iCdFNL9P+Z0gA0LVjipHtdgfC6kRVsBXB0ZEtpYGCp2EtQNH+s6jRlXS+38USmj6BvLOAwDXX9YoowUtgpNcl5omunNpnaHy/gtMR3SohNBYP5GTwjjKvAwoKWn4olyXyH4JLJCjQ2e2d2W4OcKy/EVn2x+tImfz+AvigspsMQyUE+99k2YJWgHuaYnn+PJdcknyfQDYSfh+DVblHPR/Uu7AOb/Z2GklTgBQvRjppQUMf/8Ksd+f4v9H9lBTgG81DzYKJ279snkXy5bqXyJUsf3bViYe6WiJ8hThFI2SBsV7gC+XIyU/AMeY96y+rLZ8GUIb9q7ovr70dh2Sur+KWJbqI/fqwlVpGPr2glOhechqyLy/5lIoF1WpZsSp80HJtQge/7X7PdKK5SojpKQYLLTdENjtT2GZ2bJfrST7jrIzq66M0IjhmTx4mTKGcBKEfs5RS88rI7A0R5iX56XBZThwk5Hsk2SmBEOmpVFJ8kCpEurHnQyPPQb+JNIbMv5QTB2w4cFF82/6ra79ggKonddj/a1S0X2PA1NRo73jPE2/n+Zey3XsIP/ddJFUg1PJsntwilnew8idxAOaglkN473+R4x7gsuRxtQGKXzkLz6xQskOxAy3zLPdDDpS+JO1E2mPRRYL3nDxcMAjSJ0ir1WRE4AxCMJZz1KAhEXdLccmzcbuUjflhzXsMLwsV4mCQ+o7U73E4RzDNyFKXFI4zXaJNDEO/ONJHt8QzcvpkYjs78EMee7O5ojhHpxmF4GxcsBzkOdwJoedTYjcfWCfvH6tg7mh+a2ihXlozLZ8Cv4cUc6ZmUj886LeljXVlIl3U3WE6dxjkR8kPsF+KmDZYV0+TI/AdqP5ACdfhPB1tf0Y5J41qg6vNcpSHWjBJRFkLEJrYL27KGUpgLe41MMkTIqIcv6HiKWyXqO1IBVlzNjNa9Ft3YGRpUPILzS9eetUhXLQj8yd+mRCHEw/KCmGEkOrYjKCHVykhwwGaI3iro3rH0phvtOwzf1Gh4k1mweT8l1OUk+IM0UqDKDZGNimguumII0pkRGvkll2qBdHgcG3aKKUcNKbo1y9m5ABi1YR46R2penPmd/s43j+ByMxmfPzfZAG5ingMp7gE+sknYfvxyE8kpO2q/s/Nn0sPxj4EMDO7s47Kh3i5He4LqSjVUIhixlh1kwvXc6Gz8ZXqH2v8bfvEuEFUqNtAofccZBeqp/+7u7NojX9wWVl3mtAUyJoTdXesoTS8Gpd/ie1rJwJeExDGz3a+efO+2bF8+cdIVJNJ4rP52wyQ1yjpRDv/wNlo/+/rfuKB/Vew7TymkX0H7opvb4VrtAi6KvvxJ/q77ImBAyVvFiM7MzhUM/9HcpP+G8+NjendRdc1NemS7trQLsxqfY9E9qbheh1MBaAAkDoh4wlcJ4yYyB0E7sfqyp+Iur+u/me+sWxcGsnKubZvKc99TOXxr0XCXLqPN0ufvCSe5daVsWmHXwqID6j+/CQoEYLTdey05/PD1HM12C21QWU0Q+CubAYz5hVkFRQ6drwbBNXHa5V3rDzGNRErMUjMi/9bpShmicc31f0jN52W8IQ4hAW4jT5gdY4pKAr/oK/IVZxa2Dy1Nz8N55qc7YZAAlZtOC1KJgACipKPl18mbUrFjSm4TTr2JEYKwqoixjMrpoG0P7afTaykL0HfwglIYush92/ozqpGf/zh9wV1JdBJW6hhNGrq4FGQtPcM+X0FHWasacb78Ndnw2nly6uYlLy3e4qUIxG0/s+lgdkYdCOrciedsT6Ot/Z3Jw6GHVgd2k5XGNat35Dlc8UlSgm/BhThfKWyjuovGi+j+nSBEvorAYHkgG4HjDpL30u0Y+mAYNDtzS6wTR/EzUIKKbS9e0fMBrsCVDrSmx3sW4XXk1lD6ZqvFvuc4ddSF+NFlmZG9aI3wYVIWJGEmOvsvFJXlAisAEwy9R/yl6MwROmgUn5ReS/GIqn1wVDl7/8F2mXg3urV97QMvKeSDo86KODqHC6ZXR3WjtOVAhORLkStiCtdvJjYEa42XEZuBaDxoJWl2nli73Ty+EZNJ8NZSUJcK6Xoi4HFFoTvehz9h0Z+LAHGLMn86MF1V2ljhHcrigVYJ2nJ4mG06vJLVRbmrkny6GUGlzcKAFl/Ek+q4VkHu8bvdynxOcRijjIVCyVuXi79/GEMPZv33W9nccS3Jyx9929IF+KgtDccHULdcBS/0HsdY8RnQxHQHcCpYGXo8hUlkwF95+m7mfbqo0DTQl2Ro/rb0aaGsHFjfYdH5GWFBEuDIVSMgeGQ+KsKScJ6tmRebl+5QQbh328WsfvJ9ltlR0QEYsY/6TyL5YefXnZYrOElUGSrhxgobVZRNGy3HiZWnKU6tzOwy4A9bpCgjCGzxN41ir4/YntBR1u5mciESMHs4J56pMXCY5/HdwICT9m1WY4Fbjde7uGtG+OqpIOalQ5Pz5ZYK2CxIHrPzMkQQpAey1DBOGDz4JnjtTWZBlEVr4vkezHibhXdIV4DPOVXHHzXk1uViz91T8tE0cdkShIm1tSjmZG3dWrt4py/Yb+v1na+xpfozYEYDC9Fg6aO68uxOUfRv+LXHsirrz2XL4f4l0jIbF1OOOsiVFEgKU7M6f9YNE7KCXRlX0dnE9el7R4CeI1FAe1uqvvDs/jif8z62mls+cARdCTAcDromZG/H7CZsUgXEDYAgJHFHGEKRLbV+yCyuI0lx2Fe2XZjrvfGmIP4IyWbm+Lqo6yNFSBoqBoQ2RWFxMpamUPU/ubEJXSQr6HHN3uvOWVEDoUJTaneCzeoUbqFEZd6tPgvTiPW2bvWPP6NWJ7ZCQD+S0h6UEq92fCnHF0sC9EkY4Ul1HOzYCkgAj1MBYLil3wp3RiRkGwN8CT/oqRuo7M2uxNo1ZrtY9dpuHrVbV+ti6Wa4wo40Idiw5J/Fj6hdvytH/qg7ENCD2CWWT3+wgGrQQBNjVo1f8J0OZVHZplmNA6hiTs/lbNgW+NLUfyDgEpxJ3wkRCV6pvzh4XOmLJRA8f83514RCN+LYA0vIUkJ73aJw7X00xcv+Zd3PDk9AphDg2FF+HE56seWQY9qR3j/CleC8U0mmO6LdLQpZk7yRIvMW0oL0gorjIm1Pkd8wQUbDEgvmhGb/WAKqDSmzEmjks7aInzvatMbEdU6yHjp6onc4vBPeeCf5N+F1rNIOt+ERpG+NEEbKegLq/9Buf0Sgi24/RVrH1g13WqkFiNiLpDcGJQYYPxPSZ02cyvVf7OLU7kKUOxzsX/uA/uvK5F1wnXIuEVFb0PSSSwI/AloxzgmWTgq4eVhVNsWamAQsWTGFKh1yUHylq7/tt/K4dAW/b4W/2tutdz6z/dS71BwBsYEx9BMtVp0dgNPwOK+nP5m6WKjtgpQOh9WO2i2oY179bIhIE5RQBiRzVLh02jSpjQVw3/CBXXLQGDUZ1XO2U3kkbUVjlN6qsxr3mHFiFK76nh2bAm4z2mS0lGfFwK7PenQqR+bcJzIURwUdHbKcfG62YVWKTeEySY4dXuI0INAOKCC4Y1Mf56xSGDivf6mj33fV3Tv9n7v3epo3tqvq9E2tBYmTiawfvrdfqsjwf9yozvSa6Vkwe/gYD8O4x9J1+uvqUvnS0E0MYMb95Rv7AJRv8yACIchswn2rcDtTUkUxiVdVXpNySitqdjOOkl+bK0dnBxq7cdJrGapvmlNcVblnBo0g4aQvbvvP+SjCV9XGEIsvi3ExDlCQwP/FmTwIVhbS7ZNl2Dx8jIiGCVHEDt1Vn6Ln5J22WfGV2Ab3PDa0+xFOycIw2+Hn0wfGNl1r70+pib6CqGPydypkgx7/C+RAZxlmBseSj78irFfsx8FYTeTzMs7eV5K3dhU2YwahFWsUPuf5SZyPM3l66vA+cjFsESwN6o1gs2r5siJrvf6V48usfuUy23sayGqKmL9/bbAgn/rZDEt21Ctw1HDpdnWuIoM4Gae/9uO3NQe8L2JSzgA8+xfN2lwH8Bl0l1/xXQcHkKlA0swAAAAA==" alt="Selo do CTO" width="64" height="64">
+ <h1>Vagas Olímpicas</h1>
+ <p>Área da equipe do CTO. Digite a senha de entrada.</p>
+ <input class="ui-input" type="password" id="gateSenha" aria-label="Senha" placeholder="Senha" autocomplete="current-password">
+ <button class="ui-btn ui-btn-primary" type="submit" id="gateBtn" style="height:42px">Entrar</button>
+ <div class="err" id="gateErr" role="alert"></div>
+</form></div>
+<header class="top"><div class="top-in">
+  <div class="bar1">
+    <a class="brand" href="#inicio"><img class="ui-logo-mark" src="data:image/webp;base64,UklGRgAXAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSGkDAAABCrrWtimSm+qaHtHoBsBiuA4z2+FiTBHdi0GUGqI9zhhysWTmTMwszVTXOVvTu9Nd/zr+vv+PCAeO5LYN72heKFnujfkBmsKXBIDdry0d/fKnyw/6kWr46cujS6/trq9WThQdpraxD07djiPATmFsd0pokU85YP/C949iQhgA1bAhwMCER7qw3wGdIpcq3195GMlBf3XeEYCgRvLhyvtlFqHA9vmLKWMVGwBmJC/Oq0On5ax33bk/I0M90ywRSJ3rOl+0m33nXKQFtgQYeU5bTBbqdn9SV20K3d3WkB6YvhoD2DIA6rSDb6Vb73ikMQOMPN5roVeJI2fioGIWwHjmiCsb+8vX2Wc2KGENaZh6xgEzwoipRjTMsArMClSccdbIQ8XMQGhAw8TQ+NlpnBiRHbz4fFjnl89fHGmhHoduxkARAG/qCBd4wW3n44BCYDwPX6yfOxn7FAPlyXVTionkkjixDn2x40aAJANu7Cj82vHzaBQFI9YMijeSS+Mba7Dwm36SaNhUH1Axk1weUQsFev9VQZ6h0l4xFErMpigxzKIcmnR/SVFi0G4x1P4OV10kqanZ44uqL9MUtpoh9jyKlUwDH+1xvsRCVAqFEs48fowDqWaE83jhsdTfJKjmMJ6i3ACHj+S2kMqP4E/HINdA9S/cldtCgnft9eSSqcuSe5JGPSrdjn7FINlA/Um6/XRZepfLDygc1pduyv99qHiX30X+QPKva/n3Jfn3VfnPBfnPNfnPZfnvFeLfizbAe53891Lp79Ub4LvA5H/XiP8uk/9dKf27eAN818uvS4ivq8ivC4mva4mvy8mvK4qvi4qv68qvS4uvq2+8/wWAEhNxIIAwTrgSGJEzMb9E4EzyBsx9h0U17A049SzvcoyYSt6IL1/Pef0pYckb8siZbMPDeOZIYwc66B2PeXoZebwHRXN4YPpqbP8uC1CnHTzaQNFxuz+JtFYFjNTdrlO4lqDAO+eSaFOdU4cO2kPhXXfuz8jQxhkGC6TOdZ2vZVtMbp+/GMlBswTMSF6c13WzbQ2J8v2VhynRH+1uhaBG8uHK+6UbHjOLwP6F7x/VDi5Q1edF7ZR4pAv7XV3lEd4Bu8c+OHV7lImdwthuB/hVlRMsCQC7X1s6+uVPlx/0I9Xw05dHl17bXV+thgAAVlA4IHATAACwQQCdASpgAGAAPi0QhkKhoQ2Oj0QMAWJbAC7OgFV3jN9G8yyp/3T8e8ScVDsK/e+t3+7eoj8x+wH+pPnDfrl7oPMH+0P7Ve8p/n/2M9zX+U9Qv+zf7T0xvYs/bz2EP1s9Mb9uPg2/bf90PgR/XP/udYBwAH0AfEXuk/DfkB5x/jPzD9r/IX92f8h8R2Wvpt/ovRH+Ofaf7p/cf2n/tf7sfIf+A8J/gP/G/kv/O/kC/GP5r/dfyc/K/jutZ/wH+i9QL1f+ff4b+7ft7/kP2u9nP+q9APsB/pPcA/kv8x/wv5Rf3f/7/TP+K/w/i0fZP8P/xf7N8AH8x/qX+Q/uv7Xf43///av+/f8X/C/6H/n/332m/mv9p/1399/eH/EfYJ/IP5t/i/7R/jP+j/gv///yvuX9gH7Mexl+pzrUB+JNya5yP89bXarrGjITLwSuN1iXcocWCO154iYOkrz+HH67+diHsUQJpb93lFodIAHlYoPUjWuX0vVsBruFKWRtF3xcDeWO2338FWgObWwS18M9bdBrypa9jJY7ZxFYC2bYb7qSUgBaB4Kh1iizqhgOHTN+E+Y+aylm/sdFO7RvtU00FYZy73kJY7wPG+XgFlVwEfty9fvOAEYS3WajPA4vkmoOAi0ca/1iBnDPaKrFXIV4zO9gnowDTSOOFT0Fn7LCdM6GQJJxQrRQCyuV+a+G/REjK116rIAA/v7kOH7/XEZXFYLM38i90wZn3XsU71LvuVGrcwHkausEjNc3CW8aoBMQldBGhAyC09bZQrvdmEg+Yvb+GoSYUf1W5LFkeoOUMOgLKIuP+75pD+eKnUzBRq87Ud3gi96XMfj5r/anCIqS9QiZJwqxHUVfef4ZnITHsXcg8uceJBADuJb03hfvHQoiqzfB86IjrgeCYrbYiaH6goxZ0sFCAwotaiwE6ZBDV62zaSRPVSwldvfq3NKIU0Z/M8SfpEHAKTKbujbLr40aYKrVAXNtpZVfUyQ/iXDUlmldhtXufioJNb7CGlh/YMtlAMR2VmE+zFTSbSxFSUb20hPvB1pRaAhuGDThSc5gbN/E0ag/9sJrOD7tFAYrHtC6zhI655uxGsD/2OC2NzeNeRgvoAmkAS2wjA+elS6hRw7s84E7oiewzBB+6TJZ5DPsHdNcKFEgtN9+eBn03vfMd1HiD/4+LiSEZ88rHfbM7hsEhpFR98Cv3f76UuePos9tCfcdVI13ozWu6mD8mN+iL1q85AGWzCg/ZyZtNvdvfRoA2+TXHwUEOy17PlSyHf1jRxzwUCFxlNN1nk6+qEsj/RvW/OXt71vlw/PjkDOip8ct2ywYubV5ghvNSOu+7Y+TI15KAscSn9VO8vOTcgmjeY46nphXw2m6TqgjYjhQE3b7taFHtc1VDLeNzkLymOYTNkSjIwlwkYD02mb56DrUjnKtxLOPMUFTA9VdsV9NgR1Da4ZWbbuzzWKQfpJsnhbY8UsPL/E//TvoIYZ0VtPdzi7l4Bi7wP8XdEa0mc+1S8xX9vGXLL9wD2XH5CnkUVxF3eMUkBg/9yHBKRRSsumFwKZXiXLnnO/lEYZjbWOlYnDjQTVkTGQZNp3NB+B/kkfXkTWHp24fxyOf7/4vJpN9q12+xHGHXcz5C3pGXJ4OIzqrbxA28FrkKJ7mQ+5CE83DcDYvUv0jt8m+tm/HGBBGBhJ7t0QBbaMtycVxG4wJeeGD3UUyVWBMMd56tTAvpIC7w/byhSLmkH+V35FevLMylOF4CHCS/GDwhV0JnQ6iXWBqNJY16Xuxc6guNHvVW2CfR5kaXlhuiX8HTY5FyjtY60da/wOpqKgfZ1YEalWFyjerLCpVSIM3EQ55MBnFhcpDGV8/wtwIMG5YciHvH0s+NsoNqsLijwE0td7hIZDf+jml7TF/RIFA3IH0kONHmhzhalgtntdG9z2voPV/bSkJuu5NggoLMkjfI8lNPTR9tv2GOXTixOP1H0rd8BSlGCHsvqER2U8jyD+o8gX+sSrMhCK2oRXCY9DXxzXDJaxo5ykl+X6hgljUshmHMYHlKjhNnCB0SFxKvmzEINdN3Umt7D2H2ydZmPDkURGfGruofjCBawuaRPU8h0o6mDoO72W7az/+GmJz8pq0L6w2tJwKn/ElCAg/mdKrlf32wwGttYG/WEWZNh/2ruOp82rooCf5vprAgpDpAJtKGV4JyTJR0Kd/El7JpP+TGHZIyH9w64CaeG6CrSkrvUaHPDI7POTwsYoXtmj6LqfCZl0jYWAGTfwM+iySP0r69MIi2Z2kDIeSPD9nVyYrw/10Qoe8q/TiEJjvXzmjc4gCzOiPOPtCqWjE3Yj/P5j0BooPnASrS6KHPvnvM+RF0BxLHRkVSSok+eWdn/frGdRRTN8aI1ZBBMttGfArXgb/GOpT7nnFVcDU7vNmzwafzKtAvtit4eIhJ+8mKnH3o8alhyB18Pg141EfZJ8kJ4GMnMJf0lJ/F4eQSezfeqBrXC+8tmIwD+sSqyrWLQYZ51czPrlPil5CxuvuqRvDG3/DUmD/Npsnvd2gq+ehgSxOHd17oTXd961yxmsmB/63wUo/XfXkqUIpc3TBjzJp5ytNcNgtFkjL5mvo9XD0iCdFNL9P+Z0gA0LVjipHtdgfC6kRVsBXB0ZEtpYGCp2EtQNH+s6jRlXS+38USmj6BvLOAwDXX9YoowUtgpNcl5omunNpnaHy/gtMR3SohNBYP5GTwjjKvAwoKWn4olyXyH4JLJCjQ2e2d2W4OcKy/EVn2x+tImfz+AvigspsMQyUE+99k2YJWgHuaYnn+PJdcknyfQDYSfh+DVblHPR/Uu7AOb/Z2GklTgBQvRjppQUMf/8Ksd+f4v9H9lBTgG81DzYKJ279snkXy5bqXyJUsf3bViYe6WiJ8hThFI2SBsV7gC+XIyU/AMeY96y+rLZ8GUIb9q7ovr70dh2Sur+KWJbqI/fqwlVpGPr2glOhechqyLy/5lIoF1WpZsSp80HJtQge/7X7PdKK5SojpKQYLLTdENjtT2GZ2bJfrST7jrIzq66M0IjhmTx4mTKGcBKEfs5RS88rI7A0R5iX56XBZThwk5Hsk2SmBEOmpVFJ8kCpEurHnQyPPQb+JNIbMv5QTB2w4cFF82/6ra79ggKonddj/a1S0X2PA1NRo73jPE2/n+Zey3XsIP/ddJFUg1PJsntwilnew8idxAOaglkN473+R4x7gsuRxtQGKXzkLz6xQskOxAy3zLPdDDpS+JO1E2mPRRYL3nDxcMAjSJ0ir1WRE4AxCMJZz1KAhEXdLccmzcbuUjflhzXsMLwsV4mCQ+o7U73E4RzDNyFKXFI4zXaJNDEO/ONJHt8QzcvpkYjs78EMee7O5ojhHpxmF4GxcsBzkOdwJoedTYjcfWCfvH6tg7mh+a2ihXlozLZ8Cv4cUc6ZmUj886LeljXVlIl3U3WE6dxjkR8kPsF+KmDZYV0+TI/AdqP5ACdfhPB1tf0Y5J41qg6vNcpSHWjBJRFkLEJrYL27KGUpgLe41MMkTIqIcv6HiKWyXqO1IBVlzNjNa9Ft3YGRpUPILzS9eetUhXLQj8yd+mRCHEw/KCmGEkOrYjKCHVykhwwGaI3iro3rH0phvtOwzf1Gh4k1mweT8l1OUk+IM0UqDKDZGNimguumII0pkRGvkll2qBdHgcG3aKKUcNKbo1y9m5ABi1YR46R2penPmd/s43j+ByMxmfPzfZAG5ingMp7gE+sknYfvxyE8kpO2q/s/Nn0sPxj4EMDO7s47Kh3i5He4LqSjVUIhixlh1kwvXc6Gz8ZXqH2v8bfvEuEFUqNtAofccZBeqp/+7u7NojX9wWVl3mtAUyJoTdXesoTS8Gpd/ie1rJwJeExDGz3a+efO+2bF8+cdIVJNJ4rP52wyQ1yjpRDv/wNlo/+/rfuKB/Vew7TymkX0H7opvb4VrtAi6KvvxJ/q77ImBAyVvFiM7MzhUM/9HcpP+G8+NjendRdc1NemS7trQLsxqfY9E9qbheh1MBaAAkDoh4wlcJ4yYyB0E7sfqyp+Iur+u/me+sWxcGsnKubZvKc99TOXxr0XCXLqPN0ufvCSe5daVsWmHXwqID6j+/CQoEYLTdey05/PD1HM12C21QWU0Q+CubAYz5hVkFRQ6drwbBNXHa5V3rDzGNRErMUjMi/9bpShmicc31f0jN52W8IQ4hAW4jT5gdY4pKAr/oK/IVZxa2Dy1Nz8N55qc7YZAAlZtOC1KJgACipKPl18mbUrFjSm4TTr2JEYKwqoixjMrpoG0P7afTaykL0HfwglIYush92/ozqpGf/zh9wV1JdBJW6hhNGrq4FGQtPcM+X0FHWasacb78Ndnw2nly6uYlLy3e4qUIxG0/s+lgdkYdCOrciedsT6Ot/Z3Jw6GHVgd2k5XGNat35Dlc8UlSgm/BhThfKWyjuovGi+j+nSBEvorAYHkgG4HjDpL30u0Y+mAYNDtzS6wTR/EzUIKKbS9e0fMBrsCVDrSmx3sW4XXk1lD6ZqvFvuc4ddSF+NFlmZG9aI3wYVIWJGEmOvsvFJXlAisAEwy9R/yl6MwROmgUn5ReS/GIqn1wVDl7/8F2mXg3urV97QMvKeSDo86KODqHC6ZXR3WjtOVAhORLkStiCtdvJjYEa42XEZuBaDxoJWl2nli73Ty+EZNJ8NZSUJcK6Xoi4HFFoTvehz9h0Z+LAHGLMn86MF1V2ljhHcrigVYJ2nJ4mG06vJLVRbmrkny6GUGlzcKAFl/Ek+q4VkHu8bvdynxOcRijjIVCyVuXi79/GEMPZv33W9nccS3Jyx9929IF+KgtDccHULdcBS/0HsdY8RnQxHQHcCpYGXo8hUlkwF95+m7mfbqo0DTQl2Ro/rb0aaGsHFjfYdH5GWFBEuDIVSMgeGQ+KsKScJ6tmRebl+5QQbh328WsfvJ9ltlR0QEYsY/6TyL5YefXnZYrOElUGSrhxgobVZRNGy3HiZWnKU6tzOwy4A9bpCgjCGzxN41ir4/YntBR1u5mciESMHs4J56pMXCY5/HdwICT9m1WY4Fbjde7uGtG+OqpIOalQ5Pz5ZYK2CxIHrPzMkQQpAey1DBOGDz4JnjtTWZBlEVr4vkezHibhXdIV4DPOVXHHzXk1uViz91T8tE0cdkShIm1tSjmZG3dWrt4py/Yb+v1na+xpfozYEYDC9Fg6aO68uxOUfRv+LXHsirrz2XL4f4l0jIbF1OOOsiVFEgKU7M6f9YNE7KCXRlX0dnE9el7R4CeI1FAe1uqvvDs/jif8z62mls+cARdCTAcDromZG/H7CZsUgXEDYAgJHFHGEKRLbV+yCyuI0lx2Fe2XZjrvfGmIP4IyWbm+Lqo6yNFSBoqBoQ2RWFxMpamUPU/ubEJXSQr6HHN3uvOWVEDoUJTaneCzeoUbqFEZd6tPgvTiPW2bvWPP6NWJ7ZCQD+S0h6UEq92fCnHF0sC9EkY4Ul1HOzYCkgAj1MBYLil3wp3RiRkGwN8CT/oqRuo7M2uxNo1ZrtY9dpuHrVbV+ti6Wa4wo40Idiw5J/Fj6hdvytH/qg7ENCD2CWWT3+wgGrQQBNjVo1f8J0OZVHZplmNA6hiTs/lbNgW+NLUfyDgEpxJ3wkRCV6pvzh4XOmLJRA8f83514RCN+LYA0vIUkJ73aJw7X00xcv+Zd3PDk9AphDg2FF+HE56seWQY9qR3j/CleC8U0mmO6LdLQpZk7yRIvMW0oL0gorjIm1Pkd8wQUbDEgvmhGb/WAKqDSmzEmjks7aInzvatMbEdU6yHjp6onc4vBPeeCf5N+F1rNIOt+ERpG+NEEbKegLq/9Buf0Sgi24/RVrH1g13WqkFiNiLpDcGJQYYPxPSZ02cyvVf7OLU7kKUOxzsX/uA/uvK5F1wnXIuEVFb0PSSSwI/AloxzgmWTgq4eVhVNsWamAQsWTGFKh1yUHylq7/tt/K4dAW/b4W/2tutdz6z/dS71BwBsYEx9BMtVp0dgNPwOK+nP5m6WKjtgpQOh9WO2i2oY179bIhIE5RQBiRzVLh02jSpjQVw3/CBXXLQGDUZ1XO2U3kkbUVjlN6qsxr3mHFiFK76nh2bAm4z2mS0lGfFwK7PenQqR+bcJzIURwUdHbKcfG62YVWKTeEySY4dXuI0INAOKCC4Y1Mf56xSGDivf6mj33fV3Tv9n7v3epo3tqvq9E2tBYmTiawfvrdfqsjwf9yozvSa6Vkwe/gYD8O4x9J1+uvqUvnS0E0MYMb95Rv7AJRv8yACIchswn2rcDtTUkUxiVdVXpNySitqdjOOkl+bK0dnBxq7cdJrGapvmlNcVblnBo0g4aQvbvvP+SjCV9XGEIsvi3ExDlCQwP/FmTwIVhbS7ZNl2Dx8jIiGCVHEDt1Vn6Ln5J22WfGV2Ab3PDa0+xFOycIw2+Hn0wfGNl1r70+pib6CqGPydypkgx7/C+RAZxlmBseSj78irFfsx8FYTeTzMs7eV5K3dhU2YwahFWsUPuf5SZyPM3l66vA+cjFsESwN6o1gs2r5siJrvf6V48usfuUy23sayGqKmL9/bbAgn/rZDEt21Ctw1HDpdnWuIoM4Gae/9uO3NQe8L2JSzgA8+xfN2lwH8Bl0l1/xXQcHkKlA0swAAAAA==" alt="Selo do CTO" width="38" height="38"><div><div class="ui-app-title">Vagas Olímpicas</div><div class="ui-app-subtitle">Centro de Treinamento Olímpico · painel da equipe</div></div></a>
+    <div class="hbtns"><span class="ui-status" id="status"><span class="ui-status-dot"></span>carregando…</span><button class="ui-btn ui-btn-sm" id="btnAtualizar" title="Ler a planilha de novo">Atualizar</button><button class="ui-btn ui-btn-sm" id="btnSair" title="Pedir a senha de novo neste aparelho">Sair</button></div>
+  </div>
+  <nav class="tabs" aria-label="Seções" id="tabs"></nav>
+</div></header>
+<main class="main" id="view"></main>
+<nav class="bnav" aria-label="Seções" id="bnav"></nav>
+<div class="ui-toast" id="toast" role="status"><span class="ui-toast-dot"></span><span id="toastmsg"></span></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const sa=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const safe=u=>/^https?:\/\//i.test(String(u||"").trim())?String(u).trim():"#";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HOJE=new Date(); HOJE.setHours(0,0,0,0);
+let D=null, INST=[], DATAS=[], ACE=[], OLI=[], NOV=[], PEN=[], RAD=[];
+function tab(t){const out=[];if(!t)return out;for(const r of t.rows){const o={};t.cols.forEach((c,i)=>o[c]=r[i]??"");out.push(o)}return out}
+function pdate(s){if(!s)return null;const m=String(s).match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);if(!m)return null;return new Date(+m[3],m[2]-1,+m[1],+(m[4]||0),+(m[5]||0))}
+function d0(d){const x=new Date(d);x.setHours(0,0,0,0);return x}
+function dias(d){return Math.round((d0(d)-HOJE)/864e5)}
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function dshort(d){return d?String(d.getDate()).padStart(2,"0")+" "+MES[d.getMonth()]:""}
+function hora(s){const m=String(s||"").match(/(\d{2}:\d{2})/);return m?m[1]:""}
+function falta(n){if(n===0)return"hoje";if(n===1)return"amanhã";if(n>1)return"em "+n+" dias";if(n===-1)return"ontem";return"há "+(-n)+" dias"}
+function grupo(s){s=(s||"").toLowerCase();
+  if(s.includes("abertas"))return"aberta";
+  if(s.includes("por abrir"))return"abrir";
+  if(s.includes("acompanhar"))return"encerrada";
+  if(s.includes("tramita"))return"lei";
+  if(s.includes("sem edital")||s.includes("resolução"))return"semedital";
+  return"off"}
+const GRUPOS=[["aberta","Inscrições abertas"],["abrir","Inscrições por abrir"],["encerrada","Encerradas, acompanhando resultados"],["semedital","Ainda sem edital"],["off","Sem seleção agora ou fora do ciclo"],["lei","Legislação"]];
+const ORD={aberta:0,abrir:1,encerrada:2,semedital:3,off:4,lei:5};
+const PCL={aberta:"ok",abrir:"wait",encerrada:"info",semedital:"off",off:"off",lei:"off"};
+function pill(i){return `<span class="ui-pill ui-pill-${PCL[grupo(i.Situacao)]}">${esc(i.Situacao)}</span>`}
+function prPill(p){return `<span class="ui-pill ui-pill-${p==="Alta"?"error":p==="Média"?"wait":"off"}">${esc(p)}</span>`}
+function instById(id){return INST.find(i=>i.ID===id)}
+function slug(id){return "i-"+id.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
+function link(i){return "#"+slug(i.ID)}
+function nomeOli(s){const o=OLI.find(x=>x.Sigla===s);return o?o.Nome:""}
+function periodo(i){const a=pdate(i["Inscricao inicio"]),b=pdate(i["Inscricao fim"]);if(!b)return"";return (a?dshort(a)+" a ":"até ")+dshort(b)+(hora(i["Inscricao fim"])?" às "+hora(i["Inscricao fim"]):"")}
+function go(h){location.hash=h}
+function toast(msg){$("#toastmsg").textContent=msg;const t=$("#toast");t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2800)}
+async function copiar(txt){try{await navigator.clipboard.writeText(txt);toast("Lista copiada")}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Lista copiada")}catch(_){toast("Selecione e copie o texto")}ta.remove()}}
+function vazio(t,s=""){return `<div class="empty"><b>${t}</b>${s}</div>`}
+function sum(items){return `<div class="sum">${items.map(([l,v,t])=>`<div class="ui-card"><div class="lb">${l}</div><div class="vl ${t?"txt":""}">${v}</div></div>`).join("")}</div>`}
+function penAbertas(){return PEN.filter(p=>p.Situacao!=="Resolvida")}
+
+/* prazo de inscrição: número grande do que importa agora */
+function prazo(i){const g=grupo(i.Situacao),ini=pdate(i["Inscricao inicio"]),fim=pdate(i["Inscricao fim"]);
+  if(g==="abrir"&&ini)return{n:dias(ini),t:"para abrir"};
+  if(g==="aberta"&&fim)return{n:dias(fim),t:"para fechar"};
+  return null}
+
+/* ================= INÍCIO ================= */
+function vInicio(){
+  const ativas=INST.filter(i=>["aberta","abrir"].includes(grupo(i.Situacao))).sort((a,b)=>(prazo(a)?.n??999)-(prazo(b)?.n??999));
+  const prox=DATAS.map(d=>({...d,dt:pdate(d.Data)})).filter(d=>d.dt&&dias(d.dt)>=0&&dias(d.dt)<=14).sort((a,b)=>a.dt-b.dt);
+  const pa=penAbertas().sort((a,b)=>({Alta:0,"Média":1,Baixa:2})[a.Prioridade]-({Alta:0,"Média":1,Baixa:2})[b.Prioridade]);
+  const nov=[...NOV].reverse().slice(0,4);
+  return `
+  <div class="page-head"><div><div class="ph-title">Vagas olímpicas · ${esc(INST[0]?.Ciclo||"")}</div><div class="ui-help">O que precisa de atenção agora e um atalho para responder “minha medalha vale onde?”.</div></div></div>
+  <form class="ui-card box" id="fbusca" role="search">
+    <label class="ui-label" for="hq">Onde a medalha do aluno é aceita?</label>
+    <div style="display:flex;gap:8px"><div class="cbx"><input class="ui-input lg" id="hq" placeholder="Digite a olimpíada: OBMEP, OBF, química…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hq-sug"><ul class="sug" id="hq-sug" role="listbox" hidden></ul></div><button class="ui-btn ui-btn-primary" style="height:46px">Buscar</button></div>
+  </form>
+  <section class="sec">
+    <div class="sec-head"><h2>Prazos de inscrição</h2><a class="ui-link" href="#instituicoes">Ver todas as instituições</a></div>
+    <div class="ui-card list">${ativas.map(i=>{const p=prazo(i);return `<a class="dl" href="${link(i)}">
+        <div class="n">${p&&p.n>=0?p.n:"–"}<small>${p?(p.n===1?"dia ":"dias ")+p.t:""}</small></div>
+        <div><div class="row-t" style="font-size:14px;font-weight:600">${esc(i.Sigla)} <span class="ui-help" style="font-weight:400">${esc(i.Nome)}</span></div>
+          <div class="ui-help">Inscrição ${periodo(i)}${i.Vagas?" · "+esc(i.Vagas)+" vagas":""}${i["Anos de premiacao aceitos"]&&i["Anos de premiacao aceitos"].length<20?" · premiações de "+esc(i["Anos de premiacao aceitos"]):""}</div></div>
+        <div class="r">${pill(i)}</div></a>`}).join("")||vazio("Nenhuma inscrição aberta ou por abrir","Quando um edital sair, ele aparece aqui.")}</div>
+  </section>
+  <div class="two">
+    <section class="sec"><div class="sec-head"><h2>Próximas datas</h2><span class="ui-help">próximos 14 dias</span></div>
+      <div class="ui-card list">${prox.map(d=>{const i=instById(d.Instituicao);return `<a class="row dated" href="${i?link(i)+"&datas":"#calendario"}"><div class="dt">${dshort(d.dt)}<small>${esc(d.Hora||"")}</small></div><div><div class="t" style="font-size:13px">${esc(i?i.Sigla:d.Instituicao)} · ${esc(d.Descricao)}</div></div><div class="r"><span class="ui-chip">${falta(dias(d.dt))}</span></div></a>`}).join("")||vazio("Nada nos próximos 14 dias",`<a class="ui-link" href="#calendario">Abrir calendário</a>`)}</div>
+    </section>
+    <section class="sec"><div class="sec-head"><h2>Para a equipe conferir</h2><a class="ui-link" href="#pendencias">Ver todas (${pa.length})</a></div>
+      <div class="ui-card list">${pa.slice(0,4).map(p=>{const i=instById(p.Instituicao);return `<a class="row" href="${i?link(i)+"&pendencias":"#pendencias"}"><div><div class="t" style="font-size:13px">${esc(i?i.Sigla:p.Instituicao)}</div><div class="m">${esc(p["O que falta"])}</div></div><div class="r">${prPill(p.Prioridade)}</div></a>`}).join("")||vazio("Nada pendente")}
+      ${RAD.length?`<a class="row" href="#pendencias&radar"><div class="t" style="font-size:13px">Radar</div><div class="r"><span class="ui-count">${RAD.length}</span></div></a>`:""}</div>
+    </section>
+  </div>
+  <section class="sec"><div class="sec-head"><h2>O que mudou</h2><span class="ui-help">últimos registros</span></div>
+    <div class="ui-card list">${nov.map(n=>`<div class="row dated"><div class="dt">${esc(n.Data.slice(0,5))}<small>${esc(n.Data.slice(6))}</small></div><div><div style="font-size:13px">${esc(n["O que mudou"])}</div><div class="m">${esc(n.Fonte)}</div></div><div></div></div>`).join("")||vazio("Nenhuma mudança registrada")}</div>
+  </section>`}
+
+/* ================= INSTITUIÇÕES ================= */
+let instQ="";
+function linhaInst(i){const fim=pdate(i["Inscricao fim"]);const p=prazo(i);
+  const fatos=[i.Vagas?esc(i.Vagas)+" vagas":"",fim?"inscrição "+periodo(i):"",i["Lista de olimpiadas"]==="Completa"?"lista de olimpíadas conferida":i["Lista de olimpiadas"]?"lista de olimpíadas não conferida":""].filter(Boolean);
+  return `<a class="row" href="${link(i)}" data-k="${esc(sa(i.Sigla+" "+i.Nome+" "+i.UF+" "+i.Cidade+" "+i.Tipo))}"><div><div class="t">${esc(i.Sigla)} <small>${esc(i.Nome)}</small></div><div class="m">${esc([i.Tipo,i.UF].filter(Boolean).join(" · "))}${fatos.length?" · "+fatos.join(" · "):""}</div></div><div class="r">${p&&p.n>=0?`<span class="ui-chip">${p.n} dia(s) ${p.t}</span>`:""}${pill(i)}</div></a>`}
+function vInstituicoes(){
+  return `<div class="page-head"><div><div class="ph-title">Instituições</div><div class="ui-help">${INST.length} acompanhadas, agrupadas pelo momento da seleção. Clique para abrir o relatório.</div></div>
+    <input class="ui-input" type="search" id="iq" placeholder="Pesquisar por nome, sigla ou estado" value="${esc(instQ)}" style="max-width:320px" aria-label="Pesquisar instituição"></div>
+  ${GRUPOS.map(([g,nome])=>{const l=INST.filter(i=>grupo(i.Situacao)===g).sort((a,b)=>(prazo(a)?.n??999)-(prazo(b)?.n??999)||a.Sigla.localeCompare(b.Sigla));if(!l.length)return"";
+    return `<section class="ui-card list igrp"><div class="grp">${nome} <span class="ui-count">${l.length}</span></div>${l.map(linhaInst).join("")}</section>`}).join("")}
+  <div id="isem" class="ui-card" hidden>${vazio("Nenhuma instituição encontrada","Confira a grafia ou pesquise pela sigla.")}</div>`}
+function filtraInst(){const t=sa(instQ.trim());let tot=0;document.querySelectorAll(".igrp").forEach(s=>{let n=0;s.querySelectorAll(".row").forEach(r=>{const ok=!t||r.dataset.k.includes(t);r.hidden=!ok;if(ok)n++});s.hidden=!n;tot+=n});$("#isem").hidden=!!tot}
+
+/* ================= RELATÓRIO ================= */
+let medalSel="", cursoQ="";
+function vRelatorio(i){
+  const ac=ACE.filter(a=>a.Instituicao===i.ID);
+  const cursos=[];const mp=new Map();
+  ac.forEach(a=>{const k=a.Curso+"|"+a["Turno ou campus"];if(!mp.has(k)){mp.set(k,{curso:a.Curso,turno:a["Turno ou campus"],vagas:a["Vagas do curso"],ol:[]});cursos.push(mp.get(k))}mp.get(k).ol.push(a)});
+  const sigs=[...new Set(ac.map(a=>a.Olimpiada))].sort((a,b)=>a.localeCompare(b));
+  const ds=DATAS.filter(d=>d.Instituicao===i.ID).map(d=>({...d,dt:pdate(d.Data)})).sort((a,b)=>a.dt-b.dt);
+  const pe=PEN.filter(p=>p.Instituicao===i.ID&&p.Situacao!=="Resolvida");
+  const nv=NOV.filter(n=>(n.Instituicao||"").split(/;\s*/).includes(i.ID));
+  const aluno=(i["O que o aluno precisa ter"]||"").split(/;\s*/).filter(Boolean);
+  window._lista="Olimpíadas aceitas – "+i.Sigla+" ("+i.Ciclo+")\n"+sigs.map(s=>s+(nomeOli(s)?" – "+nomeOli(s):"")).join("\n");
+  const prem=i["Anos de premiacao aceitos"]||"";const p=prazo(i);
+  if(!sigs.includes(medalSel))medalSel="";
+  const toc=[["s-antes","Antes de inscrever"],["s-regras","Regras"],["s-olimp","Olimpíadas aceitas",sigs.length],["s-datas","Datas",ds.length],["s-falta","Falta confirmar",pe.length],["s-hist","Histórico",nv.length]];
+  return `<div class="noprint"><a class="ui-link" href="#instituicoes">← Instituições</a></div>
+  <section class="ui-card rep-head">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pill(i)}<span class="ui-chip">${esc([i.Tipo,i.UF].filter(Boolean).join(" · "))}</span>${p&&p.n>=0?`<span class="ui-chip">${p.n} dia(s) ${p.t}</span>`:""}</div>
+    <div><h1 class="rep-title">${esc(i.Sigla)} · ${esc(i.Nome)}</h1><div class="ui-help">${esc(i.Ciclo)}${i.Modalidade?" · "+esc(i.Modalidade):""} · conferido em ${esc(i["Ultima conferencia"]||"—")}</div></div>
+    ${sum([["Vagas para medalhistas",esc(i.Vagas||"Não informado"),!i.Vagas],["Inscrição",periodo(i)||"Não divulgada",1],["Premiações aceitas",esc(prem||"—"),1],["Olimpíadas aceitas",sigs.length?sigs.length+" em "+cursos.length+" curso(s)":esc(i["Lista de olimpiadas"]||"—"),1]])}
+    <div class="acts">${i["Link do edital"]?`<a class="ui-btn ui-btn-primary" href="${esc(safe(i["Link do edital"]))}" target="_blank" rel="noopener">Abrir edital</a>`:""}${i["Link oficial"]?`<a class="ui-btn" href="${esc(safe(i["Link oficial"]))}" target="_blank" rel="noopener">Página oficial</a>`:""}${sigs.length?`<button class="ui-btn" data-copy>Copiar lista de olimpíadas</button>`:""}<button class="ui-btn" data-print>Imprimir / PDF</button></div>
+  </section>
+  <nav class="print-toc"><b>Sumário</b><ol>${toc.map(([id,l])=>`<li>${l}</li>`).join("")}</ol><div class="ui-help" style="margin-top:6px">Impresso em ${new Date().toLocaleString("pt-BR")} · dados da planilha lidos em ${esc(LIDO)}</div></nav>
+  <nav class="toc" aria-label="Partes do relatório">${toc.map(([id,l,n])=>`<a href="#${slug(i.ID).slice(0)}&${id.slice(2)}" data-to="${id}">${l}${n!==undefined?` <span class="ui-count">${n}</span>`:""}</a>`).join("")}</nav>
+  <section class="sec" id="s-antes"><div class="sec-head"><h2>Antes de inscrever o aluno</h2><span class="ui-help">confira com ele item por item</span></div>
+    <div class="ui-card box">${aluno.length?`<ul class="chk">${aluno.map(a=>`<li><span>${esc(a.replace(/\.$/,""))}</span></li>`).join("")}</ul>`:`<span class="ui-help">Ainda não informado pela instituição.</span>`}</div></section>
+  <section class="sec" id="s-regras"><div class="sec-head"><h2>Regras principais</h2></div>
+    <div class="ui-card box"><div style="font-size:13.5px">${esc(i["Regras principais"])}</div>
+      ${i["Observacao (fonte nao oficial)"]?`<div class="ui-alert ui-alert-warn"><b>Fonte não oficial:</b> ${esc(i["Observacao (fonte nao oficial)"])}</div>`:""}
+      ${i["Conferido pela equipe"]?`<div class="ui-help">${esc(i["Conferido pela equipe"])}</div>`:""}</div></section>
+  <section class="sec" id="s-olimp"><div class="sec-head"><h2>Olimpíadas aceitas</h2>${sigs.length?`<button class="ui-link noprint" data-copy>Copiar lista</button>`:""}</div>
+    ${cursos.length?`<div class="ui-card">
+      <div class="filters">
+        <div class="field"><label class="ui-label" for="msel">O aluno tem medalha em</label><select class="ui-input" id="msel"><option value="">Qualquer olimpíada (ver todos os cursos)</option>${sigs.map(s=>`<option value="${esc(s)}" ${s===medalSel?"selected":""}>${esc(s)}${nomeOli(s)?" – "+esc(nomeOli(s)):""}</option>`).join("")}</select></div>
+        <div class="field"><label class="ui-label" for="cq">Curso</label><input class="ui-input" type="search" id="cq" placeholder="Pesquisar curso ou campus" value="${esc(cursoQ)}"></div>
+        <div class="ui-help" id="cres" style="padding-bottom:10px"></div>
+      </div>
+      <div class="box" style="border-bottom:1px solid var(--line)"><span class="ui-label">Todas as olimpíadas aceitas</span><div class="sigs">${sigs.map(s=>`<span class="sig" data-sig="${esc(s)}" title="${esc(nomeOli(s))}">${esc(s)}</span>`).join("")}</div></div>
+      <div id="cursos">${cursos.map(c=>`<details class="course" data-k="${esc(sa(c.curso+" "+c.turno))}" data-s="${esc(" "+c.ol.map(o=>o.Olimpiada).join(" ")+" ")}"><summary><span class="t">${esc(c.curso)} <span class="ui-help" style="font-weight:400">${esc(c.turno)}</span></span><span class="ui-chip">${c.vagas?esc(c.vagas)+" vaga(s) · ":""}${c.ol.length} olimp.</span></summary>
+        <div class="in"><div class="tw"><table><thead><tr><th class="n">#</th><th>Olimpíada</th><th>Nível</th><th>Premiações</th><th>Pontos</th><th>Observação do edital</th></tr></thead><tbody>
+        ${c.ol.map((o,k)=>`<tr data-o="${esc(o.Olimpiada)}"><td class="n">${esc(o.Prioridade||k+1)}</td><td><b>${esc(o.Olimpiada)}</b>${o.Afim==="Sim"?' <span class="afim">afim</span>':""}<div class="ui-help">${esc(nomeOli(o.Olimpiada))}</div></td><td>${esc(o["Nivel ou modalidade exigida"]||"—")}</td><td>${esc(o["Premiacoes aceitas"]||"—")}</td><td>${esc(o.Pontos||"—")}</td><td class="ui-help">${esc(o["Observacao do edital"]||"")}</td></tr>`).join("")}
+        </tbody></table></div><div class="ui-help" style="margin-top:6px">Fonte: ${esc(c.ol[0].Fonte)}${c.ol[0].Prioridade?" · # = ordem de prioridade no edital":""}</div></div></details>`).join("")}</div>
+      <div id="csem" hidden>${vazio("Nenhum curso com esse filtro")}</div>
+    </div>`:`<div class="ui-card">${vazio("Lista ainda não conferida",pe.length?"O que falta está em “Falta confirmar”, mais abaixo.":"")}</div>`}</section>
+  <section class="sec" id="s-datas"><div class="sec-head"><h2>Datas</h2></div>
+    <div class="ui-card list">${ds.map(d=>`<div class="row dated ${dias(d.dt)<0?"past":""}"><div class="dt">${dshort(d.dt)}<small>${esc(d.Hora||"")}</small></div><div><div style="font-size:13px;font-weight:600">${esc(d.Descricao)}</div><div class="m">${esc(d.Tipo)} · ${esc(d["Origem da data"])}</div></div><div class="r"><span class="ui-chip">${falta(dias(d.dt))}</span></div></div>`).join("")||vazio("Nenhuma data publicada")}</div></section>
+  <section class="sec" id="s-falta"><div class="sec-head"><h2>Falta confirmar</h2><span class="ui-help">uso da equipe</span></div>
+    <div class="ui-card list">${pe.map(p=>`<div class="row"><div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}<button class="ui-btn ui-btn-sm noprint" disabled title="A gravação pelo painel entra na próxima etapa">Marcar resolvida</button></div></div>`).join("")||vazio("Nada pendente")}</div></section>
+  <section class="sec" id="s-hist"><div class="sec-head"><h2>Histórico de mudanças</h2></div>
+    <div class="ui-card list">${nv.map(n=>`<div class="row dated"><div class="dt">${esc(n.Data.slice(0,5))}<small>${esc(n.Data.slice(6))}</small></div><div><div style="font-size:13px">${esc(n["O que mudou"])}</div><div class="m">${esc(n.Fonte)}</div></div><div></div></div>`).join("")||vazio("Sem registros")}</div></section>`}
+function filtraCursos(){
+  const t=sa(cursoQ.trim());let n=0;
+  document.querySelectorAll("#cursos details").forEach(d=>{const ok=(!t||d.dataset.k.includes(t))&&(!medalSel||d.dataset.s.includes(" "+medalSel+" "));d.hidden=!ok;if(ok)n++;
+    d.querySelectorAll("tr[data-o]").forEach(r=>r.classList.toggle("hit",!!medalSel&&r.dataset.o===medalSel));if(medalSel&&ok)d.open=true});
+  document.querySelectorAll(".sig").forEach(s=>s.classList.toggle("hit",s.dataset.sig===medalSel));
+  const cs=$("#csem");if(cs)cs.hidden=!!n;
+  const r=$("#cres");if(r)r.textContent=medalSel||t?`${n} curso(s) encontrado(s)`:`${document.querySelectorAll("#cursos details").length} cursos`;
+}
+
+/* ================= BUSCA ================= */
+let buscaQ="", buscaSoAtivas=false;
+function achaSiglas(q){q=sa(q.trim());if(!q)return[];
+  const ex=OLI.filter(o=>sa(o.Sigla)===q||sa(o["Outras siglas"]).split(/[\s,;()\/]+/).includes(q));
+  if(ex.length)return ex.map(o=>o.Sigla);
+  return OLI.filter(o=>sa(o.Sigla).includes(q)||sa(o.Nome).includes(q)).map(o=>o.Sigla)}
+function resBusca(){
+  if(!buscaQ.trim()) return `<div class="ui-card">${vazio("Digite uma olimpíada para começar","Funciona com a sigla (OBMEP) ou parte do nome (química).")}</div>`;
+  const sigs=achaSiglas(buscaQ);
+  if(!sigs.length) return `<div class="ui-alert ui-alert-error">Nenhuma olimpíada com esse nome no catálogo. Tente a sigla, por exemplo OBMEP.</div>`;
+  const ac=ACE.filter(a=>sigs.includes(a.Olimpiada));
+  const porI=new Map();ac.forEach(a=>{const i=instById(a.Instituicao);if(buscaSoAtivas&&!["aberta","abrir"].includes(grupo(i?.Situacao)))return;if(!porI.has(a.Instituicao))porI.set(a.Instituicao,[]);porI.get(a.Instituicao).push(a)});
+  const ids=[...porI.keys()].sort((a,b)=>ORD[grupo(instById(a)?.Situacao)]-ORD[grupo(instById(b)?.Situacao)]||(prazo(instById(a))?.n??999)-(prazo(instById(b))?.n??999));
+  const tot=ids.reduce((s,id)=>s+porI.get(id).length,0);
+  const naoConf=INST.filter(i=>i["Lista de olimpiadas"]==="Não conferida");
+  return `<div class="ui-alert ${ids.length?"ui-alert-ok":"ui-alert-warn"}">${sigs.length>1?"Olimpíadas encontradas: "+sigs.map(s=>`<b>${esc(s)}</b>`).join(", ")+". ":`<b>${esc(sigs[0])}</b>${nomeOli(sigs[0])?" ("+esc(nomeOli(sigs[0]))+")":""}: `}${ids.length?`aceita em <b>${tot} curso(s)</b> de <b>${ids.length} instituição(ões)</b>${buscaSoAtivas?" com inscrição aberta ou por abrir":""}.`:"nenhum curso encontrado com esse filtro."}</div>`+
+    ids.map(id=>{const i=instById(id);const rows=porI.get(id);const p=prazo(i);
+      return `<details class="ui-card course" ${ids.length===1?"open":""}><summary><span><span class="t">${esc(i.Sigla)} <span class="ui-help" style="font-weight:400">${esc(i.Nome)}</span></span><br><span class="ui-help">${rows.length} curso(s)${periodo(i)?" · inscrição "+periodo(i):""}${i["Anos de premiacao aceitos"]?" · premiações: "+esc(i["Anos de premiacao aceitos"]):""}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${p&&p.n>=0?`<span class="ui-chip">${p.n} dia(s) ${p.t}</span>`:""}${pill(i)}</span></summary>
+      <div class="in"><div class="tw"><table><thead><tr><th>Curso</th><th>Onde / turno</th><th>Olimpíada</th><th>Nível</th><th>Pontos</th><th class="n">Prioridade</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${esc(r.Curso)}</td><td>${esc(r["Turno ou campus"])}</td><td><b>${esc(r.Olimpiada)}</b>${r.Afim==="Sim"?' <span class="afim">afim</span>':""}</td><td>${esc(r["Nivel ou modalidade exigida"]||"—")}</td><td>${esc(r.Pontos||"—")}</td><td class="n">${esc(r.Prioridade||"—")}</td></tr>`).join("")}
+      </tbody></table></div><div style="margin-top:8px"><a class="ui-link" href="${link(i)}">Abrir relatório da ${esc(i.Sigla)}</a></div></div></details>`}).join("")+
+    (naoConf.length?`<div class="ui-alert ui-alert-warn"><b>Ainda sem lista conferida</b> (a medalha pode valer, mas não dá para confirmar): ${naoConf.map(i=>`<a href="${link(i)}">${esc(i.Sigla)}</a>`).join(", ")}.</div>`:"")}
+function vBusca(){
+  return `<div class="page-head"><div><div class="ph-title">Busca por medalha</div><div class="ui-help">Mostra todos os cursos que aceitam a olimpíada, com o prazo de cada instituição.</div></div></div>
+  <div class="ui-card box">
+    <label class="ui-label" for="q">Olimpíada</label>
+    <div class="cbx"><input class="ui-input lg" type="search" id="q" value="${esc(buscaQ)}" placeholder="Ex.: OBMEP, OBF ou química" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-sug"><ul class="sug" id="q-sug" role="listbox" hidden></ul></div>
+    <div class="ui-seg segwrap" style="justify-self:start"><button class="ui-seg-btn ${buscaSoAtivas?"":"is-active"}" data-ba="0">Todas as instituições</button><button class="ui-seg-btn ${buscaSoAtivas?"is-active":""}" data-ba="1">Só com inscrição aberta ou por abrir</button></div>
+  </div>
+  <div id="bres" style="display:grid;gap:10px">${resBusca()}</div>`}
+
+/* ================= CALENDÁRIO ================= */
+let verPassadas=false, calInst="";
+function vCalendario(){
+  const ids=[...new Set(DATAS.map(d=>d.Instituicao))];
+  const ds=DATAS.map(d=>({...d,dt:pdate(d.Data)})).filter(d=>d.dt&&(verPassadas||dias(d.dt)>=0)&&(!calInst||d.Instituicao===calInst)).sort((a,b)=>a.dt-b.dt);
+  const meses=[];ds.forEach(d=>{const m=d.dt.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});if(!meses.length||meses[meses.length-1].m!==m)meses.push({m,ds:[]});meses[meses.length-1].ds.push(d)});
+  return `<div class="page-head"><div><div class="ph-title">Calendário</div><div class="ui-help">Todas as datas publicadas pelas instituições, mês a mês.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="ui-input" id="ci" style="width:auto" aria-label="Instituição"><option value="">Todas as instituições</option>${ids.map(id=>`<option value="${esc(id)}" ${id===calInst?"selected":""}>${esc(instById(id)?.Sigla||id)}</option>`).join("")}</select>
+    <div class="ui-seg"><button class="ui-seg-btn ${verPassadas?"":"is-active"}" data-p="0">Próximas</button><button class="ui-seg-btn ${verPassadas?"is-active":""}" data-p="1">Incluir passadas</button></div></div></div>
+  ${meses.length?meses.map(x=>`<section class="ui-card list"><div class="grp" style="text-transform:capitalize;letter-spacing:.02em;font-size:12px">${x.m} <span class="ui-count">${x.ds.length}</span></div>
+    ${x.ds.map(d=>{const i=instById(d.Instituicao);return `<a class="row dated ${dias(d.dt)<0?"past":""}" href="${i?link(i)+"&datas":"#calendario"}"><div class="dt">${dshort(d.dt)}<small>${esc(d.Hora||"")}</small></div><div><div style="font-size:13px"><b>${esc(i?i.Sigla:d.Instituicao)}</b> · ${esc(d.Descricao)}</div><div class="m">${esc(d.Tipo)} · ${esc(d["Origem da data"])}</div></div><div class="r"><span class="ui-chip">${falta(dias(d.dt))}</span></div></a>`}).join("")}</section>`).join(""):`<div class="ui-card">${vazio("Nenhuma data com esse filtro")}</div>`}`}
+
+/* ================= PENDÊNCIAS E RADAR ================= */
+let penVer="abertas";
+function vPendencias(foco){
+  const ord={Alta:0,"Média":1,Baixa:2};
+  const lista=PEN.filter(p=>penVer==="todas"||p.Situacao!=="Resolvida").sort((a,b)=>(a.Situacao==="Resolvida")-(b.Situacao==="Resolvida")||ord[a.Prioridade]-ord[b.Prioridade]);
+  const pa=penAbertas();
+  return `<div class="page-head"><div><div class="ph-title">Pendências e radar</div><div class="ui-help">O que a equipe ainda precisa conferir e as pistas de notícias que aguardam decisão.</div></div></div>
+  ${sum([["Prioridade alta",pa.filter(x=>x.Prioridade==="Alta").length],["Prioridade média",pa.filter(x=>x.Prioridade==="Média").length],["Prioridade baixa",pa.filter(x=>x.Prioridade==="Baixa").length],["Pistas no radar",RAD.length]])}
+  <section class="sec"><div class="sec-head"><h2>Pendências</h2><div class="ui-seg"><button class="ui-seg-btn ${penVer==="abertas"?"is-active":""}" data-pv="abertas">Abertas</button><button class="ui-seg-btn ${penVer==="todas"?"is-active":""}" data-pv="todas">Todas</button></div></div>
+    <div class="ui-card list">${lista.map(p=>{const i=instById(p.Instituicao);return `<div class="row"><div><div class="t" style="font-size:13px">${i?`<a href="${link(i)}">${esc(i.Sigla)}</a>`:esc(p.Instituicao)}</div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}${p.Situacao==="Resolvida"?`<span class="ui-pill ui-pill-ok">Resolvida</span>`:`<button class="ui-btn ui-btn-sm" disabled title="A gravação pelo painel entra na próxima etapa">Marcar resolvida</button>`}</div></div>`}).join("")||vazio("Nada pendente")}</div></section>
+  <section class="sec" id="s-radar"><div class="sec-head"><h2>Radar</h2><span class="ui-help">pistas de fontes não oficiais</span></div>
+    <div class="ui-card list">${RAD.map(r=>`<div class="row"><div><div class="t" style="font-size:13px">${esc(r.Instituicao)} <small>${esc(r.Data)}</small></div><div style="font-size:13px">${esc(r["O que diz a pista"])}</div><a class="ui-link" href="${esc(safe(r.Link))}" target="_blank" rel="noopener">${esc(r.Veiculo)}</a></div><div class="r"><button class="ui-btn ui-btn-sm" disabled>Acompanhar</button><button class="ui-btn ui-btn-sm" disabled>Descartar</button></div></div>`).join("")||vazio("Nenhuma pista no radar","A tarefa automática acrescenta aqui o que encontrar em notícias e ainda não estiver confirmado na fonte oficial.")}</div></section>`}
+
+/* ================= navegação ================= */
+const SECOES=[["inicio","Início"],["instituicoes","Instituições"],["busca","Busca por medalha"],["calendario","Calendário"],["pendencias","Pendências"]];
+function render(){
+  const raw=(location.hash||"#inicio").slice(1);const [h,ancora]=raw.split("&");
+  let v=h, html="";
+  const inst=INST.find(i=>slug(i.ID)===h);
+  if(inst){v="instituicoes";html=vRelatorio(inst)}
+  else if(h==="instituicoes")html=vInstituicoes();
+  else if(h==="busca")html=vBusca();
+  else if(h==="calendario")html=vCalendario();
+  else if(h==="pendencias")html=vPendencias();
+  else{v="inicio";html=vInicio()}
+  const npa=penAbertas().length;
+  $("#tabs").innerHTML=SECOES.map(([k,l])=>`<a class="tab ${v===k?"is-active":""}" href="#${k}" ${v===k?'aria-current="page"':""}>${l}${k==="pendencias"&&npa?` <span class="ui-count">${npa}</span>`:""}</a>`).join("");
+  $("#bnav").innerHTML=SECOES.map(([k,l])=>`<a class="nav-btn ${v===k?"is-active":""}" href="#${k}"><i></i>${k==="busca"?"Busca":l}</a>`).join("");
+  $("#view").innerHTML=html;
+  bind();
+  if(ancora){const el=document.getElementById("s-"+ancora);if(el)setTimeout(()=>el.scrollIntoView(),0)}
+}
+function bind(){
+  const fb=$("#fbusca");if(fb)fb.onsubmit=e=>{e.preventDefault();buscaQ=$("#hq").value;go("#busca")};
+  const iq=$("#iq");if(iq){iq.oninput=()=>{instQ=iq.value;filtraInst()};filtraInst()}
+  const q=$("#q");if(q){q.oninput=()=>{buscaQ=q.value;$("#bres").innerHTML=resBusca()};combo(q,$("#q-sug"),()=>{buscaQ=q.value;$("#bres").innerHTML=resBusca()});if(!buscaQ)q.focus()}
+  const hq=$("#hq");if(hq)combo(hq,$("#hq-sug"),()=>{buscaQ=hq.value;go("#busca")});
+  document.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>window.print());
+  document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{buscaSoAtivas=b.dataset.ba==="1";render()});
+  const ms=$("#msel");if(ms){ms.onchange=()=>{medalSel=ms.value;filtraCursos()};filtraCursos()}
+  const cq=$("#cq");if(cq)cq.oninput=()=>{cursoQ=cq.value;filtraCursos()};
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copiar(window._lista));
+  document.querySelectorAll("[data-to]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.to).scrollIntoView({behavior:"smooth"});history.replaceState(null,"",a.getAttribute("href"))});
+  const ci=$("#ci");if(ci)ci.onchange=()=>{calInst=ci.value;render()};
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{verPassadas=b.dataset.p==="1";render()});
+  document.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{penVer=b.dataset.pv;render()});
+}
+let ultimaPagina="";
+window.addEventListener("hashchange",()=>{const p=(location.hash||"").slice(1).split("&")[0];const mesma=p===ultimaPagina;ultimaPagina=p;if(!mesma){cursoQ="";medalSel=medalSel}render();if(!(location.hash.includes("&")))window.scrollTo(0,0)});
+
+/* ================= lista de sugestões própria ================= */
+function sugestoes(t){t=sa(t.trim());if(!t)return OLI.slice(0,8);
+  const pts=o=>{const s=sa(o.Sigla),n=sa(o.Nome),x=sa(o["Outras siglas"]);
+    if(s===t||x.split(/[\s,;()\/]+/).includes(t))return 0;if(s.startsWith(t))return 1;if(x.includes(t))return 2;if(n.split(/\s+/).some(w=>w.startsWith(t)))return 3;if(n.includes(t)||s.includes(t))return 4;return 9};
+  return OLI.map(o=>[pts(o),o]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||a[1].Sigla.localeCompare(b[1].Sigla)).slice(0,8).map(a=>a[1])}
+function combo(inp,ul,escolheu){let itens=[],sel=-1;
+  const fechar=()=>{ul.hidden=true;inp.setAttribute("aria-expanded","false");sel=-1};
+  const marcar=()=>{[...ul.children].forEach((li,k)=>li.setAttribute("aria-selected",k===sel?"true":"false"));if(sel>=0)ul.children[sel].scrollIntoView({block:"nearest"})};
+  const abrirL=()=>{itens=sugestoes(inp.value);if(!itens.length||(itens.length===1&&itens[0].Sigla===inp.value)){fechar();return}
+    ul.innerHTML=itens.map((o,k)=>`<li role="option" id="${ul.id}-${k}" data-k="${k}"><b>${esc(o.Sigla)}</b><span>${esc(o.Nome)}</span></li>`).join("");ul.hidden=false;inp.setAttribute("aria-expanded","true");sel=-1;marcar()};
+  const usar=k=>{inp.value=itens[k].Sigla;fechar();escolheu()};
+  inp.addEventListener("input",abrirL);inp.addEventListener("focus",abrirL);
+  inp.addEventListener("keydown",e=>{if(ul.hidden){if(e.key==="ArrowDown"){abrirL();e.preventDefault()}return}
+    if(e.key==="ArrowDown"){sel=Math.min(sel+1,itens.length-1);marcar();e.preventDefault()}
+    else if(e.key==="ArrowUp"){sel=Math.max(sel-1,0);marcar();e.preventDefault()}
+    else if(e.key==="Enter"&&sel>=0){e.preventDefault();usar(sel)}
+    else if(e.key==="Escape"){fechar()}});
+  inp.addEventListener("blur",()=>setTimeout(fechar,150));
+  ul.addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();usar(+li.dataset.k)}})}
+
+/* ================= leitura da planilha ao vivo (consulta pública do Google) ================= */
+const SHEET_ID="1d4pvTr1gUTDq6NLgYladsczHroibXFbgK9ltX5YRtNg"; // planilha "Painel de Vagas Olímpicas" (conta do CTO)
+const ABAS=["Instituicoes","Datas","Olimpiadas","Aceites","Novidades","Pendencias","Radar"];
+let LIDO="", gvN=0;
+const p2=n=>String(n).padStart(2,"0");
+function cel(c){if(!c||c.v===null||c.v===undefined)return c&&c.f?String(c.f):"";const v=c.v;
+  if(typeof v==="string"){const m=v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/);if(m){const s=p2(m[3])+"/"+p2(+m[2]+1)+"/"+m[1];return m[4]!==undefined&&(+m[4]||+m[5])?s+" "+p2(m[4])+":"+p2(m[5]):s}return v.trim()}
+  if(Array.isArray(v))return p2(v[0])+":"+p2(v[1]);
+  if(typeof v==="number")return Number.isInteger(v)?String(v):String(c.f??v);
+  if(typeof v==="boolean")return v?"Sim":"Não";
+  return String(c.f??v)}
+function gviz(aba){return new Promise((res,rej)=>{const cb="__gv"+Date.now()+"_"+(gvN++);const s=document.createElement("script");
+  const fim=()=>{clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()};
+  const t=setTimeout(()=>{fim();rej(new Error("A planilha demorou para responder"))},25000);
+  window[cb]=r=>{fim();if(!r||r.status==="error"||!r.table){rej(new Error("A aba "+aba+" não pôde ser lida"));return}
+    const cols=r.table.cols.map(c=>String(c.label||"").trim());
+    const rows=(r.table.rows||[]).map(x=>cols.map((_,k)=>cel(x.c&&x.c[k]))).filter(l=>l.some(v=>v!==""));
+    res({cols,rows})};
+  s.onerror=()=>{fim();rej(new Error("Sem conexão com a planilha"))};
+  s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?headers=1&sheet=${encodeURIComponent(aba)}&tqx=${encodeURIComponent("out:json;responseHandler:"+cb)}&_=${Date.now()}`;
+  document.head.appendChild(s)})}
+async function carregar(){
+  $("#status").innerHTML='<span class="ui-status-dot" style="background:#f59e0b"></span>lendo a planilha…';$("#btnAtualizar").disabled=true;
+  try{const t=await Promise.all(ABAS.map(gviz));const d={};ABAS.forEach((a,k)=>d[a]=t[k]);
+    D=d;INST=tab(d.Instituicoes);DATAS=tab(d.Datas);ACE=tab(d.Aceites);OLI=tab(d.Olimpiadas);NOV=tab(d.Novidades);PEN=tab(d.Pendencias);RAD=tab(d.Radar);
+    LIDO=new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    $("#status").innerHTML=`<span class="ui-status-dot"></span>Planilha lida em ${esc(LIDO)}`;
+    $("#status").title="Os dados vêm ao vivo da planilha “Painel de Vagas Olímpicas”. Clique em Atualizar para ler de novo.";
+    ultimaPagina=(location.hash||"").slice(1).split("&")[0];render()}
+  catch(e){$("#status").innerHTML='<span class="ui-status-dot" style="background:#ef4444"></span>sem dados';
+    $("#view").innerHTML=`<div class="ui-alert ui-alert-error"><b>Não foi possível ler a planilha.</b> ${esc(e.message||"")}. Confira a internet e clique em Atualizar.</div>`}
+  finally{$("#btnAtualizar").disabled=false}}
+
+/* ================= senha de entrada ================= */
+// Por enquanto a senha é conferida pelo Apps Script do painel-cto (mesma senha de entrada da equipe).
+// Na etapa 6 este endereço passa a ser o do Apps Script da planilha de vagas olímpicas.
+const WEBAPP="https://script.google.com/macros/s/AKfycbyGeTiejwLpS4g8ihrE2BTTYlpamqRMjSPLSn14--1aKMdiW1xPDBvzeWRP9kt9LQXu/exec";
+const ENTRADA_DIAS=30, CHAVE="cto-vagas-entrada";
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function entradaValida(){const v=store.get(CHAVE,0);return typeof v==="number"&&v>Date.now()}
+async function entrar(ev){ev.preventDefault();const s=$("#gateSenha").value;if(!s)return;
+  $("#gateBtn").disabled=true;$("#gateErr").textContent="Conferindo…";
+  try{let r;try{r=await fetch(WEBAPP,{method:"POST",body:JSON.stringify({acao:"entrar",senha:s})})}catch(e){throw new Error("Sem conexão. Confira a internet e tente de novo.")}
+    let j;try{j=await r.json()}catch(e){throw new Error("Resposta inesperada ao conferir a senha.")}
+    if(!j.ok){$("#gateErr").textContent=j.msg||"Senha incorreta.";return}
+    store.set(CHAVE,Date.now()+ENTRADA_DIAS*864e5);$("#gateSenha").value="";$("#gateErr").textContent="";abrir()}
+  catch(e){$("#gateErr").textContent=e.message||"Erro ao conferir a senha."}
+  finally{$("#gateBtn").disabled=false}}
+function abrir(){$("#gate").hidden=true;carregar()}
+$("#gateForm").addEventListener("submit",entrar);
+$("#btnAtualizar").onclick=carregar;
+$("#btnSair").onclick=()=>{store.del(CHAVE);location.reload()};
+/* impressão: abre os cursos recolhidos e fecha de novo depois */
+let abertosAntes=[];
+window.addEventListener("beforeprint",()=>{abertosAntes=[...document.querySelectorAll("details.course")].map(d=>d.open);document.querySelectorAll("details.course").forEach(d=>{if(!d.hidden)d.open=true})});
+window.addEventListener("afterprint",()=>{document.querySelectorAll("details.course").forEach((d,k)=>d.open=!!abertosAntes[k])});
+if(entradaValida())abrir();else{$("#gate").hidden=false;setTimeout(()=>$("#gateSenha").focus(),50)}
+</script>
+</body>
+</html>
