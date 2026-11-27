@@ -461,7 +461,7 @@ let ultimaPagina="";
 window.addEventListener("hashchange",()=>{const p=(location.hash||"").slice(1).split("&")[0];const mesma=p===ultimaPagina;ultimaPagina=p;if(!mesma){cursoQ="";medalSel=medalSel}render();if(!(location.hash.includes("&")))window.scrollTo(0,0)});
 
 /* ================= lista de sugestões própria ================= */
-function sugestoes(t){t=sa(t.trim());if(!t)return OLI.slice(0,8);
+function sugestoes(t){t=sa(t.trim());if(!t)return[]; /* só sugere depois que algo for digitado */
   const pts=o=>{const s=sa(o.Sigla),n=sa(o.Nome),x=sa(o["Outras siglas"]);
     if(s===t||x.split(/[\s,;()\/]+/).includes(t))return 0;if(s.startsWith(t))return 1;if(x.includes(t))return 2;if(n.split(/\s+/).some(w=>w.startsWith(t)))return 3;if(n.includes(t)||s.includes(t))return 4;return 9};
   return OLI.map(o=>[pts(o),o]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||a[1].Sigla.localeCompare(b[1].Sigla)).slice(0,8).map(a=>a[1])}
