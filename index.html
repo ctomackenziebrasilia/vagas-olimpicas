@@ -263,7 +263,7 @@ function nomeOli(s){const o=OLI.find(x=>x.Sigla===s);return o?o.Nome:""}
 function periodo(i){const a=pdate(i["Inscricao inicio"]),b=pdate(i["Inscricao fim"]);if(!b)return"";return (a?dshort(a)+" a ":"até ")+dshort(b)+(hora(i["Inscricao fim"])?" às "+hora(i["Inscricao fim"]):"")}
 function go(h){location.hash=h}
 function toast(msg){$("#toastmsg").textContent=msg;const t=$("#toast");t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2800)}
-async function copiar(txt){try{await navigator.clipboard.writeText(txt);toast("Lista copiada")}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Lista copiada")}catch(_){toast("Selecione e copie o texto")}ta.remove()}}
+async function copiar(txt,msg="Lista copiada"){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg)}catch(_){toast("Selecione e copie o texto")}ta.remove()}}
 function vazio(t,s=""){return `<div class="empty"><b>${t}</b>${s}</div>`}
 function sum(items){return `<div class="sum">${items.map(([l,v,t])=>`<div class="ui-card"><div class="lb">${l}</div><div class="vl ${t?"txt":""}">${v}</div></div>`).join("")}</div>`}
 function penAbertas(){return PEN.filter(p=>p.Situacao!=="Resolvida")}
@@ -333,7 +333,7 @@ function vRelatorio(i){
   const aluno=(i["O que o aluno precisa ter"]||"").split(/;\s*/).filter(Boolean);
   window._lista="Olimpíadas aceitas – "+i.Sigla+" ("+i.Ciclo+")\n"+sigs.map(s=>s+(nomeOli(s)?" – "+nomeOli(s):"")).join("\n");
   const prem=i["Anos de premiacao aceitos"]||"";const p=prazo(i);
-  medalSel=medalSel.filter(s=>sigs.includes(s));
+  window._sigsRel=sigs;const selA=medalSel.filter(s=>sigs.includes(s));
   const toc=[["s-antes","Antes de inscrever"],["s-regras","Regras"],["s-olimp","Olimpíadas aceitas",sigs.length],["s-datas","Datas",ds.length],["s-falta","Falta confirmar",pe.length],["s-hist","Histórico",nv.length]];
   return `<div class="noprint"><a class="ui-link" href="#instituicoes">← Instituições</a></div>
   <section class="ui-card rep-head">
@@ -353,11 +353,11 @@ function vRelatorio(i){
   <section class="sec" id="s-olimp"><div class="sec-head"><h2>Olimpíadas aceitas</h2>${sigs.length?`<button class="ui-link noprint" data-copy>Copiar lista</button>`:""}</div>
     ${cursos.length?`<div class="ui-card">
       <div class="filters">
-        <div class="field"><label class="ui-label" for="msel">O aluno tem medalha em</label><select class="ui-input" id="msel"><option value="">Qualquer olimpíada (ver todos os cursos)</option><option value="__varias" hidden>Várias olimpíadas (escolhidas abaixo)</option>${sigs.map(s=>`<option value="${esc(s)}" ${medalSel.length===1&&s===medalSel[0]?"selected":""}>${esc(s)}${nomeOli(s)?" – "+esc(nomeOli(s)):""}</option>`).join("")}</select></div>
+        <div class="field"><label class="ui-label" for="msel">O aluno tem medalha em</label><select class="ui-input" id="msel"><option value="">Qualquer olimpíada (ver todos os cursos)</option><option value="__varias" hidden>Várias olimpíadas (escolhidas abaixo)</option>${sigs.map(s=>`<option value="${esc(s)}" ${selA.length===1&&s===selA[0]?"selected":""}>${esc(s)}${nomeOli(s)?" – "+esc(nomeOli(s)):""}</option>`).join("")}</select></div>
         <div class="field"><label class="ui-label" for="cq">Curso</label><input class="ui-input" type="search" id="cq" placeholder="Pesquisar curso ou campus" value="${esc(cursoQ)}"></div>
         <div class="ui-help" id="cres" style="padding-bottom:10px"></div>
       </div>
-      <div class="box" style="border-bottom:1px solid var(--line)"><div class="sig-head"><span class="ui-label">Todas as olimpíadas aceitas · toque para escolher uma ou mais</span><button type="button" class="ui-link noprint" id="siglimpa" hidden>Limpar escolha</button></div><div class="sigs" role="group" aria-label="Escolher olimpíadas">${sigs.map(s=>`<button type="button" class="sig" data-sig="${esc(s)}" aria-pressed="${medalSel.includes(s)}" title="${esc(nomeOli(s))}">${esc(s)}</button>`).join("")}</div></div>
+      <div class="box" style="border-bottom:1px solid var(--line)"><div class="sig-head"><span class="ui-label">Todas as olimpíadas aceitas · toque para escolher uma ou mais</span><button type="button" class="ui-link noprint" id="siglimpa" hidden>Limpar escolha</button></div><div class="sigs" role="group" aria-label="Escolher olimpíadas">${sigs.map(s=>`<button type="button" class="sig" data-sig="${esc(s)}" aria-pressed="${selA.includes(s)}" title="${esc(nomeOli(s))}">${esc(s)}</button>`).join("")}</div></div>
       <div id="cursos">${cursos.map(c=>`<details class="course" data-k="${esc(sa(c.curso+" "+c.turno))}" data-s="${esc(" "+c.ol.map(o=>o.Olimpiada).join(" ")+" ")}"><summary><span class="t">${esc(c.curso)} <span class="ui-help" style="font-weight:400">${esc(c.turno)}</span></span><span class="ui-chip">${c.vagas?esc(c.vagas)+" vaga(s) · ":""}${c.ol.length} olimp.</span></summary>
         <div class="in"><div class="tw"><table><thead><tr><th class="n">#</th><th>Olimpíada</th><th>Nível</th><th>Premiações</th><th>Pontos</th><th>Observação do edital</th></tr></thead><tbody>
         ${c.ol.map((o,k)=>`<tr data-o="${esc(o.Olimpiada)}"><td class="n">${esc(o.Prioridade||k+1)}</td><td><b>${esc(o.Olimpiada)}</b>${o.Afim==="Sim"?' <span class="afim">afim</span>':""}<div class="ui-help">${esc(nomeOli(o.Olimpiada))}</div></td><td>${esc(o["Nivel ou modalidade exigida"]||"—")}</td><td>${esc(o["Premiacoes aceitas"]||"—")}</td><td>${esc(o.Pontos||"—")}</td><td class="ui-help">${esc(o["Observacao do edital"]||"")}</td></tr>`).join("")}
@@ -372,48 +372,85 @@ function vRelatorio(i){
     <div class="ui-card list">${nv.map(n=>`<div class="row dated"><div class="dt">${esc(n.Data.slice(0,5))}<small>${esc(n.Data.slice(6))}</small></div><div><div style="font-size:13px">${esc(n["O que mudou"])}</div><div class="m">${esc(n.Fonte)}</div></div><div></div></div>`).join("")||vazio("Sem registros")}</div></section>`}
 function filtraCursos(){
   const t=sa(cursoQ.trim());let n=0;
-  const tem=medalSel.length>0;
+  const sel=medalSel.filter(s=>(window._sigsRel||[]).includes(s)),fora=medalSel.filter(s=>!(window._sigsRel||[]).includes(s));const tem=sel.length>0;
   const ds=[...document.querySelectorAll("#cursos details")];
-  ds.forEach(d=>{const ok=(!t||d.dataset.k.includes(t))&&(!tem||medalSel.some(s=>d.dataset.s.includes(" "+s+" ")));d.hidden=!ok;if(ok)n++;
-    d.querySelectorAll("tr[data-o]").forEach(r=>r.classList.toggle("hit",tem&&medalSel.includes(r.dataset.o)))});
+  ds.forEach(d=>{const ok=(!t||d.dataset.k.includes(t))&&(!tem||sel.some(s=>d.dataset.s.includes(" "+s+" ")));d.hidden=!ok;if(ok)n++;
+    d.querySelectorAll("tr[data-o]").forEach(r=>r.classList.toggle("hit",tem&&sel.includes(r.dataset.o)))});
   ds.forEach(d=>d.open=tem&&!d.hidden&&n<=3); // abre sozinho só quando sobram poucos cursos
-  document.querySelectorAll("button.sig").forEach(s=>s.setAttribute("aria-pressed",medalSel.includes(s.dataset.sig)?"true":"false"));
-  const ms=$("#msel");if(ms)ms.value=medalSel.length===1?medalSel[0]:medalSel.length>1?"__varias":"";
+  document.querySelectorAll("button.sig").forEach(s=>s.setAttribute("aria-pressed",sel.includes(s.dataset.sig)?"true":"false"));
+  const ms=$("#msel");if(ms)ms.value=sel.length===1?sel[0]:sel.length>1?"__varias":"";
   const lp=$("#siglimpa");if(lp)lp.hidden=!tem;
   const cs=$("#csem");if(cs)cs.hidden=!!n;
-  const r=$("#cres");if(r)r.textContent=tem||t?`${n} curso(s) encontrado(s)${medalSel.length>1?" (aceitam pelo menos uma das "+medalSel.length+")":""}`:`${document.querySelectorAll("#cursos details").length} cursos`;
+  const r=$("#cres");if(r)r.textContent=tem||t?`${n} curso(s) encontrado(s)${sel.length>1?" (aceitam pelo menos uma das "+sel.length+")":""}${fora.length?" · não aceitas aqui: "+fora.join(", "):""}`:`${document.querySelectorAll("#cursos details").length} cursos`;
+  syncUrl();
 }
 
 /* ================= BUSCA ================= */
-let buscaQ="", buscaSoAtivas=false;
+let buscaSoAtivas=false, premSel="", nivelSel="";
+const PREM=[["ouro","Ouro",/ouro|papiro/],["prata","Prata",/prata|pergaminho/],["bronze","Bronze",/bronze|papel/],["mencao","Menção honrosa",/honra|mencao/],["participacao","Participação",/participa/]];
 function achaSiglas(q){q=sa(q.trim());if(!q)return[];
   const ex=OLI.filter(o=>sa(o.Sigla)===q||sa(o["Outras siglas"]).split(/[\s,;()\/]+/).includes(q));
   if(ex.length)return ex.map(o=>o.Sigla);
   return OLI.filter(o=>sa(o.Sigla).includes(q)||sa(o.Nome).includes(q)).map(o=>o.Sigla)}
+/* 1 = atende ao filtro; 2 = o edital não traz esse dado no curso (fica na lista com "ver regras"); 0 = não atende */
+function premOk(a){if(!premSel)return 1;const t=sa(a["Premiacoes aceitas"]);if(!t)return 2;const p=PREM.find(x=>x[0]===premSel);return p&&p[2].test(t)?1:0}
+function nivelOk(a){if(!nivelSel)return 1;const t=(a["Nivel ou modalidade exigida"]||"").trim();if(!t)return 2;return t===nivelSel?1:0}
+function addMedal(s){if(s&&!medalSel.includes(s))medalSel=[...medalSel,s]}
+function listaSigs(l){return l.map(s=>`<b>${esc(s)}</b>`).join(", ").replace(/, ([^,]*)$/," ou $1")}
 function resBusca(){
-  if(!buscaQ.trim()) return `<div class="ui-card">${vazio("Digite uma olimpíada para começar","Funciona com a sigla (OBMEP) ou parte do nome (química).")}</div>`;
-  const sigs=achaSiglas(buscaQ);
-  if(!sigs.length) return `<div class="ui-alert ui-alert-error">Nenhuma olimpíada com esse nome no catálogo. Tente a sigla, por exemplo OBMEP.</div>`;
-  const ac=ACE.filter(a=>sigs.includes(a.Olimpiada));
-  const porI=new Map();ac.forEach(a=>{const i=instById(a.Instituicao);if(buscaSoAtivas&&!["aberta","abrir"].includes(grupoI(i)))return;if(!porI.has(a.Instituicao))porI.set(a.Instituicao,[]);porI.get(a.Instituicao).push(a)});
+  if(!medalSel.length) return `<div class="ui-card">${vazio("Escolha uma ou mais olimpíadas","Digite a sigla (OBMEP) ou parte do nome (química) e escolha na lista. Dá para juntar várias medalhas do mesmo aluno.")}</div>`;
+  const base=ACE.filter(a=>medalSel.includes(a.Olimpiada));
+  const porI=new Map();let semDado=0;
+  base.forEach(a=>{const i=instById(a.Instituicao);if(buscaSoAtivas&&!["aberta","abrir"].includes(grupoI(i)))return;
+    const pk=premOk(a),nk=nivelOk(a);if(!pk||!nk)return;if(pk===2||nk===2)semDado++;
+    if(!porI.has(a.Instituicao))porI.set(a.Instituicao,[]);porI.get(a.Instituicao).push({...a,_ver:pk===2||nk===2})});
   const ids=[...porI.keys()].sort((a,b)=>ORD[grupoI(instById(a))]-ORD[grupoI(instById(b))]||(prazo(instById(a))?.n??999)-(prazo(instById(b))?.n??999));
-  const tot=ids.reduce((s,id)=>s+porI.get(id).length,0);
+  const cursosDe=id=>new Set(porI.get(id).map(r=>r.Curso+"|"+r["Turno ou campus"])).size;
+  const tot=ids.reduce((s,id)=>s+cursosDe(id),0);
   const naoConf=INST.filter(i=>i["Lista de olimpiadas"]==="Não conferida"&&["aberta","abrir","semedital"].includes(grupoI(i)));
-  return `<div class="ui-alert ${ids.length?"ui-alert-ok":"ui-alert-warn"}">${sigs.length>1?"Olimpíadas encontradas: "+sigs.map(s=>`<b>${esc(s)}</b>`).join(", ")+". ":`<b>${esc(sigs[0])}</b>${nomeOli(sigs[0])?" ("+esc(nomeOli(sigs[0]))+")":""}: `}${ids.length?`aceita em <b>${tot} curso(s)</b> de <b>${ids.length} instituição(ões)</b>${buscaSoAtivas?" com inscrição aberta ou por abrir":""}.`:"nenhum curso encontrado com esse filtro."}</div>`+
-    ids.map(id=>{const i=instById(id);const rows=porI.get(id);const p=prazo(i);
-      return `<details class="ui-card course" ${ids.length===1?"open":""}><summary><span><span class="t">${esc(i.Sigla)} <span class="ui-help" style="font-weight:400">${esc(i.Nome)}</span></span><br><span class="ui-help">${rows.length} curso(s)${periodo(i)?" · inscrição "+periodo(i):""}${i["Anos de premiacao aceitos"]?" · premiações: "+esc(i["Anos de premiacao aceitos"]):""}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${p&&p.n>=0?`<span class="ui-chip">${p.n} dia(s) ${p.t}</span>`:""}${pill(i)}</span></summary>
-      <div class="in"><div class="tw"><table><thead><tr><th>Curso</th><th>Onde / turno</th><th>Olimpíada</th><th>Nível</th><th>Pontos</th><th class="n">Prioridade</th></tr></thead><tbody>
-      ${rows.map(r=>`<tr><td>${esc(r.Curso)}</td><td>${esc(r["Turno ou campus"])}</td><td><b>${esc(r.Olimpiada)}</b>${r.Afim==="Sim"?' <span class="afim">afim</span>':""}</td><td>${esc(r["Nivel ou modalidade exigida"]||"—")}</td><td>${esc(r.Pontos||"—")}</td><td class="n">${esc(r.Prioridade||"—")}</td></tr>`).join("")}
+  const filtros=[premSel?"premiação "+PREM.find(x=>x[0]===premSel)[1].toLowerCase():"",nivelSel?"nível "+nivelSel:"",buscaSoAtivas?"inscrição aberta ou por abrir":""].filter(Boolean);
+  return `<div class="ui-alert ${ids.length?"ui-alert-ok":"ui-alert-warn"}">${ids.length?`<b>${tot} curso(s)</b> em <b>${ids.length} instituição(ões)</b> aceitam ${medalSel.length>1?"pelo menos uma de: ":"a "}${listaSigs(medalSel)}`:`Nenhum curso aceita ${listaSigs(medalSel)}`}${filtros.length?" (filtro: "+esc(filtros.join(", "))+")":""}.</div>`+
+    (semDado?`<div class="ui-alert ui-alert-warn">Em ${semDado} linha(s) o edital não informa ${premSel&&nivelSel?"premiação ou nível":premSel?"a premiação":"o nível"} curso a curso; elas continuam na lista com a marca <b>ver regras</b>. Confira nas regras do relatório da instituição.</div>`:"")+
+    ids.map(id=>{const i=instById(id);const rows=porI.get(id).sort((a,b)=>a.Curso.localeCompare(b.Curso)||a.Olimpiada.localeCompare(b.Olimpiada));const p=prazo(i);
+      return `<details class="ui-card course" ${ids.length===1?"open":""}><summary><span><span class="t">${esc(i.Sigla)} <span class="ui-help" style="font-weight:400">${esc(i.Nome)}</span></span><br><span class="ui-help">${cursosDe(id)} curso(s)${periodo(i)?" · inscrição "+periodo(i):""}${i["Anos de premiacao aceitos"]?" · premiações de: "+esc(i["Anos de premiacao aceitos"]):""}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${p&&p.n>=0?`<span class="ui-chip">${p.n} dia(s) ${p.t}</span>`:""}${pill(i)}</span></summary>
+      <div class="in"><div class="tw"><table><thead><tr><th>Curso</th><th>Onde / turno</th><th>Olimpíada</th><th>Nível</th><th>Premiações</th><th>Pontos</th><th class="n">Prioridade</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${esc(r.Curso)}</td><td>${esc(r["Turno ou campus"])}</td><td><b>${esc(r.Olimpiada)}</b>${r.Afim==="Sim"?' <span class="afim">afim</span>':""}</td><td>${esc(r["Nivel ou modalidade exigida"]||"—")}</td><td>${esc(r["Premiacoes aceitas"]||"—")}${r._ver?' <span class="afim">ver regras</span>':""}</td><td>${esc(r.Pontos||"—")}</td><td class="n">${esc(r.Prioridade||"—")}</td></tr>`).join("")}
       </tbody></table></div><div style="margin-top:8px"><a class="ui-link" href="${link(i)}">Abrir relatório da ${esc(i.Sigla)}</a></div></div></details>`}).join("")+
     (naoConf.length?`<div class="ui-alert ui-alert-warn"><b>Ainda sem lista conferida</b> (a medalha pode valer, mas não dá para confirmar): ${naoConf.map(i=>`<a href="${link(i)}">${esc(i.Sigla)}</a>`).join(", ")}.</div>`:"")}
+function niveisDisp(){return [...new Set(ACE.filter(a=>medalSel.includes(a.Olimpiada)).map(a=>(a["Nivel ou modalidade exigida"]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+function filtrosBusca(){const nv=niveisDisp();if(nivelSel&&!nv.includes(nivelSel))nivelSel="";
+  return `<div class="filters" style="padding:0;border:0">
+      <div class="field"><label class="ui-label" for="bprem">Premiação do aluno</label><select class="ui-input" id="bprem"><option value="">Qualquer premiação</option>${PREM.map(p=>`<option value="${p[0]}" ${p[0]===premSel?"selected":""}>${p[1]}</option>`).join("")}</select></div>
+      <div class="field"><label class="ui-label" for="bniv">Nível ou modalidade</label><select class="ui-input" id="bniv" ${nv.length?"":"disabled"}><option value="">${nv.length?"Qualquer nível":"O edital não traz nível por curso"}</option>${nv.map(n=>`<option value="${esc(n)}" ${n===nivelSel?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+      <button type="button" class="ui-btn" id="bcopia" ${medalSel.length?"":"disabled"}>Copiar link desta busca</button></div>`}
+function chipsBusca(){return medalSel.length?`<div class="sigs" role="group" aria-label="Olimpíadas escolhidas">${medalSel.map(s=>`<button type="button" class="sig" aria-pressed="true" data-rm="${esc(s)}" title="Tirar ${esc(nomeOli(s)||s)}">${esc(s)} ×</button>`).join("")}<button type="button" class="ui-link" id="blimpa" style="margin-left:4px">Limpar</button></div>`:""}
+function atualizaBusca(){const c=$("#bchips");if(!c)return;c.innerHTML=chipsBusca();$("#bfil").innerHTML=filtrosBusca();$("#bres").innerHTML=resBusca();bindBusca();syncUrl()}
 function vBusca(){
-  return `<div class="page-head"><div><div class="ph-title">Busca por medalha</div><div class="ui-help">Mostra todos os cursos que aceitam a olimpíada, com o prazo de cada instituição.</div></div></div>
+  return `<div class="page-head"><div><div class="ph-title">Busca por medalha</div><div class="ui-help">Junte as medalhas do aluno e veja todos os cursos que aceitam pelo menos uma delas, com o prazo de cada instituição.</div></div></div>
   <div class="ui-card box">
-    <label class="ui-label" for="q">Olimpíada</label>
-    <div class="cbx"><input class="ui-input lg" type="search" id="q" value="${esc(buscaQ)}" placeholder="Ex.: OBMEP, OBF ou química" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-sug"><ul class="sug" id="q-sug" role="listbox" hidden></ul></div>
+    <label class="ui-label" for="q">Olimpíadas do aluno</label>
+    <div class="cbx"><input class="ui-input lg" type="search" id="q" placeholder="Digite e escolha: OBMEP, OBF, química…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-sug"><ul class="sug" id="q-sug" role="listbox" hidden></ul></div>
+    <div id="bchips">${chipsBusca()}</div>
+    <div id="bfil">${filtrosBusca()}</div>
     <div class="ui-seg segwrap" style="justify-self:start"><button class="ui-seg-btn ${buscaSoAtivas?"":"is-active"}" data-ba="0">Todas as instituições</button><button class="ui-seg-btn ${buscaSoAtivas?"is-active":""}" data-ba="1">Só com inscrição aberta ou por abrir</button></div>
   </div>
   <div id="bres" style="display:grid;gap:10px">${resBusca()}</div>`}
+function bindBusca(){
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{medalSel=medalSel.filter(x=>x!==b.dataset.rm);atualizaBusca()});
+  const bl=$("#blimpa");if(bl)bl.onclick=()=>{medalSel=[];atualizaBusca()};
+  const bp=$("#bprem");if(bp)bp.onchange=()=>{premSel=bp.value;atualizaBusca()};
+  const bn=$("#bniv");if(bn)bn.onchange=()=>{nivelSel=bn.value;atualizaBusca()};
+  const bc=$("#bcopia");if(bc)bc.onclick=()=>copiar(location.href,"Link copiado")}
+
+/* ================= endereço da página (guarda a escolha para mandar a um colega) ================= */
+function hashInfo(){let raw=(location.hash||"#inicio").slice(1);try{raw=decodeURIComponent(raw)}catch(e){}const k=raw.indexOf("?");const path=k<0?raw:raw.slice(0,k),qs=k<0?"":raw.slice(k+1);const [page,anc]=path.split("&");return{page:page||"inicio",anc,q:new URLSearchParams(qs)}}
+function lerParams(q){if(q.has("o"))medalSel=q.get("o").split(",").map(s=>s.trim()).filter(s=>OLI.some(o=>o.Sigla===s));
+  if(q.has("o")||q.has("p")||q.has("n")||q.has("ativas")){premSel=PREM.some(p=>p[0]===q.get("p"))?q.get("p"):"";nivelSel=q.get("n")||"";buscaSoAtivas=q.get("ativas")==="1"}}
+function syncUrl(){const {page,anc}=hashInfo();const q=new URLSearchParams();const rel=INST.some(i=>slug(i.ID)===page);
+  if((page==="busca"||rel)&&medalSel.length)q.set("o",medalSel.join(","));
+  if(page==="busca"){if(premSel)q.set("p",premSel);if(nivelSel)q.set("n",nivelSel);if(buscaSoAtivas)q.set("ativas","1")}
+  const qs=q.toString().replace(/%2C/g,",");const novo="#"+page+(anc?"&"+anc:"")+(qs?"?"+qs:"");
+  let atual=location.hash;try{atual=decodeURIComponent(atual)}catch(e){}if(atual!==novo)history.replaceState(null,"",novo)}
 
 /* ================= CALENDÁRIO ================= */
 let verPassadas=false, calInst="";
@@ -443,7 +480,7 @@ function vPendencias(foco){
 /* ================= navegação ================= */
 const SECOES=[["inicio","Início"],["instituicoes","Instituições"],["busca","Busca por medalha"],["calendario","Calendário"],["pendencias","Pendências"]];
 function render(){
-  const raw=(location.hash||"#inicio").slice(1);const [h,ancora]=raw.split("&");
+  const hi=hashInfo();const h=hi.page,ancora=hi.anc;lerParams(hi.q);
   let v=h, html="";
   const inst=INST.find(i=>slug(i.ID)===h);
   if(inst){v="instituicoes";html=vRelatorio(inst)}
@@ -457,29 +494,29 @@ function render(){
   $("#bnav").innerHTML=SECOES.map(([k,l])=>`<a class="nav-btn ${v===k?"is-active":""}" href="#${k}"><i></i>${k==="busca"?"Busca":l}</a>`).join("");
   $("#view").innerHTML=html;
   document.title=(inst?inst.Sigla+" – relatório":(SECOES.find(s=>s[0]===v)||["","Início"])[1])+" · Vagas Olímpicas";
-  bind();
+  bind();syncUrl();
   if(ancora){const el=document.getElementById("s-"+ancora);if(el)setTimeout(()=>el.scrollIntoView(),0)}
 }
 function bind(){
-  const fb=$("#fbusca");if(fb)fb.onsubmit=e=>{e.preventDefault();buscaQ=$("#hq").value;go("#busca")};
+  const fb=$("#fbusca");if(fb)fb.onsubmit=e=>{e.preventDefault();const s=achaSiglas($("#hq").value);if(!s.length){toast("Olimpíada não encontrada. Tente a sigla.");return}medalSel=[s[0]];go("#busca")};
   const iq=$("#iq");if(iq){iq.oninput=()=>{instQ=iq.value;filtraInst()};filtraInst()}
-  const q=$("#q");if(q){q.oninput=()=>{buscaQ=q.value;$("#bres").innerHTML=resBusca()};combo(q,$("#q-sug"),()=>{buscaQ=q.value;$("#bres").innerHTML=resBusca()});if(!buscaQ)q.focus()}
-  const hq=$("#hq");if(hq)combo(hq,$("#hq-sug"),()=>{buscaQ=hq.value;go("#busca")});
+  const q=$("#q");if(q){combo(q,$("#q-sug"),()=>{addMedal(q.value);q.value="";atualizaBusca();q.focus()});bindBusca();if(!medalSel.length)q.focus()}
+  const hq=$("#hq");if(hq)combo(hq,$("#hq-sug"),()=>{medalSel=[hq.value];go("#busca")});
   document.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>window.print());
-  document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{buscaSoAtivas=b.dataset.ba==="1";render()});
-  const ms=$("#msel");if(ms){ms.onchange=()=>{medalSel=ms.value&&ms.value!=="__varias"?[ms.value]:[];filtraCursos()};
+  document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{buscaSoAtivas=b.dataset.ba==="1";document.querySelectorAll("[data-ba]").forEach(x=>x.classList.toggle("is-active",x===b));atualizaBusca()});
+  const ms=$("#msel");if(ms){ms.onchange=()=>{const fora=medalSel.filter(s=>!(window._sigsRel||[]).includes(s));medalSel=ms.value&&ms.value!=="__varias"?[...fora,ms.value]:fora;filtraCursos()};
     document.querySelectorAll("button.sig").forEach(b=>b.onclick=()=>{const s=b.dataset.sig;medalSel=medalSel.includes(s)?medalSel.filter(x=>x!==s):[...medalSel,s];filtraCursos()});
-    const lp=$("#siglimpa");if(lp)lp.onclick=()=>{medalSel=[];filtraCursos()};
+    const lp=$("#siglimpa");if(lp)lp.onclick=()=>{medalSel=medalSel.filter(s=>!(window._sigsRel||[]).includes(s));filtraCursos()};
     filtraCursos()}
   const cq=$("#cq");if(cq)cq.oninput=()=>{cursoQ=cq.value;filtraCursos()};
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copiar(window._lista));
-  document.querySelectorAll("[data-to]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.to).scrollIntoView({behavior:"smooth"});history.replaceState(null,"",a.getAttribute("href"))});
+  document.querySelectorAll("[data-to]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.to).scrollIntoView({behavior:"smooth"});history.replaceState(null,"",a.getAttribute("href"));syncUrl()});
   const ci=$("#ci");if(ci)ci.onchange=()=>{calInst=ci.value;render()};
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{verPassadas=b.dataset.p==="1";render()});
   document.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{penVer=b.dataset.pv;render()});
 }
 let ultimaPagina="";
-window.addEventListener("hashchange",()=>{const p=(location.hash||"").slice(1).split("&")[0];const mesma=p===ultimaPagina;ultimaPagina=p;if(!mesma){cursoQ=""}render();if(!(location.hash.includes("&")))window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{const p=hashInfo().page;const mesma=p===ultimaPagina;ultimaPagina=p;if(!mesma){cursoQ=""}render();if(!hashInfo().anc)window.scrollTo(0,0)});
 
 /* ================= lista de sugestões própria ================= */
 function sugestoes(t){t=sa(t.trim());if(!t)return[]; /* só sugere depois que algo for digitado */
@@ -496,7 +533,7 @@ function combo(inp,ul,escolheu){let itens=[],sel=-1;
   inp.addEventListener("keydown",e=>{if(ul.hidden){if(e.key==="ArrowDown"){abrirL();e.preventDefault()}return}
     if(e.key==="ArrowDown"){sel=Math.min(sel+1,itens.length-1);marcar();e.preventDefault()}
     else if(e.key==="ArrowUp"){sel=Math.max(sel-1,0);marcar();e.preventDefault()}
-    else if(e.key==="Enter"&&sel>=0){e.preventDefault();usar(sel)}
+    else if(e.key==="Enter"&&itens.length){e.preventDefault();usar(sel>=0?sel:0)}
     else if(e.key==="Escape"){fechar()}});
   inp.addEventListener("blur",()=>setTimeout(fechar,150));
   ul.addEventListener("mousedown",e=>{const li=e.target.closest("li");if(li){e.preventDefault();usar(+li.dataset.k)}})}
@@ -530,7 +567,7 @@ async function carregar(){
     lidoEm=Date.now();LIDO=new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
     $("#status").innerHTML=`<span class="ui-status-dot"></span>Planilha lida em ${esc(LIDO)}`;
     $("#status").title="Os dados vêm ao vivo da planilha “Painel de Vagas Olímpicas”. Clique em Atualizar para ler de novo.";
-    ultimaPagina=(location.hash||"").slice(1).split("&")[0];render()}
+    ultimaPagina=hashInfo().page;render()}
   catch(e){$("#status").innerHTML='<span class="ui-status-dot" style="background:#ef4444"></span>sem dados';
     $("#view").innerHTML=`<div class="ui-alert ui-alert-error"><b>Não foi possível ler a planilha.</b> ${esc(e.message||"")}. Confira a internet e clique em Atualizar.</div>`}
   finally{$("#btnAtualizar").disabled=false}}
