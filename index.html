@@ -67,6 +67,8 @@ select.ui-input{padding-right:28px;cursor:pointer}
 .ui-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);min-width:0;overflow-wrap:anywhere}
 .ui-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;max-width:420px;padding:12px 16px;border-radius:var(--radius-xl);background:var(--ink);color:#fff;font-size:13px;font-weight:500;box-shadow:var(--shadow-toast);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 .ui-toast.show{opacity:1}
+.ui-toast.acao{pointer-events:auto}
+.ui-toast button{font:inherit;font-size:13px;font-weight:700;color:#93c5fd;background:none;border:0;cursor:pointer;padding:0 0 0 6px;text-decoration:underline}
 .ui-toast-dot{width:8px;height:8px;border-radius:var(--radius-pill);background:#34d399}
 .ui-logo-mark{width:38px;height:38px;border-radius:var(--radius-pill);object-fit:contain;flex-shrink:0}
 .ui-app-title{font-weight:700;font-size:15px;color:var(--cto-navy);letter-spacing:-.01em;line-height:1.2}
@@ -176,6 +178,12 @@ details.course .in{padding:0 16px 14px}
 .sug li span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sug li[aria-selected="true"],.sug li:hover{background:var(--chip-bg)}
 .print-toc{display:none}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal form{width:min(400px,100%);background:var(--surface);border-radius:16px;padding:22px;display:grid;gap:10px;box-shadow:var(--shadow-toast)}
+.modal h3{font-size:16px;font-weight:700;color:var(--cto-navy)}
+.modal .err{font-size:12.5px;font-weight:600;color:var(--cto-red);min-height:1.2em}
+.modal .bts{display:flex;gap:8px;justify-content:flex-end}
+.dec{font-size:12px;color:var(--muted)}
 
 @media (max-width:860px){
   .two{grid-template-columns:minmax(0,1fr)}
@@ -221,7 +229,15 @@ details.course .in{padding:0 16px 14px}
 </div></header>
 <main class="main" id="view"></main>
 <nav class="bnav" aria-label="Seções" id="bnav"></nav>
-<div class="ui-toast" id="toast" role="status"><span class="ui-toast-dot"></span><span id="toastmsg"></span></div>
+<div class="ui-toast" id="toast" role="status"><span class="ui-toast-dot"></span><span id="toastmsg"></span><button type="button" id="toastbtn" hidden></button></div>
+<div class="modal" id="modal" hidden><form id="modalForm" autocomplete="off">
+ <h3>Senha de gravação</h3>
+ <p class="ui-help" style="margin:0">Para mudar a planilha, digite seu nome e a senha de gravação. O nome fica anotado na planilha e na aba "Registro do painel"; a senha fica guardada só enquanto esta página estiver aberta.</p>
+ <label class="ui-label" for="modalNome">Seu nome</label><input class="ui-input" id="modalNome" maxlength="60" placeholder="Ex.: Ana Souza">
+ <label class="ui-label" for="modalSenha">Senha de gravação</label><input class="ui-input" type="password" id="modalSenha" placeholder="Senha de gravação" autocomplete="current-password">
+ <div class="err" id="modalErr" role="alert"></div>
+ <div class="bts"><button type="button" class="ui-btn" id="modalCancel">Cancelar</button><button type="submit" class="ui-btn ui-btn-primary">Gravar</button></div>
+</form></div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -262,7 +278,9 @@ function link(i){return "#"+slug(i.ID)}
 function nomeOli(s){const o=OLI.find(x=>x.Sigla===s);return o?o.Nome:""}
 function periodo(i){const a=pdate(i["Inscricao inicio"]),b=pdate(i["Inscricao fim"]);if(!b)return"";return (a?dshort(a)+" a ":"até ")+dshort(b)+(hora(i["Inscricao fim"])?" às "+hora(i["Inscricao fim"]):"")}
 function go(h){location.hash=h}
-function toast(msg){$("#toastmsg").textContent=msg;const t=$("#toast");t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2800)}
+function toast(msg,acao){$("#toastmsg").textContent=msg;const t=$("#toast"),b=$("#toastbtn");
+  if(acao){b.textContent=acao.rotulo;b.hidden=false;b.onclick=()=>{t.classList.remove("show","acao");acao.fn()};t.classList.add("acao")}else{b.hidden=true;t.classList.remove("acao")}
+  t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show","acao"),acao?10000:2800)}
 async function copiar(txt,msg="Lista copiada"){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(msg)}catch(_){toast("Selecione e copie o texto")}ta.remove()}}
 function vazio(t,s=""){return `<div class="empty"><b>${t}</b>${s}</div>`}
 function sum(items){return `<div class="sum">${items.map(([l,v,t])=>`<div class="ui-card"><div class="lb">${l}</div><div class="vl ${t?"txt":""}">${v}</div></div>`).join("")}</div>`}
@@ -300,7 +318,7 @@ function vInicio(){
     </section>
     <section class="sec"><div class="sec-head"><h2>Para a equipe conferir</h2><a class="ui-link" href="#pendencias">Ver todas (${pa.length})</a></div>
       <div class="ui-card list">${pa.slice(0,4).map(p=>{const i=instById(p.Instituicao);return `<a class="row" href="${i?link(i)+"&falta":"#pendencias"}"><div><div class="t" style="font-size:13px">${esc(i?i.Sigla:p.Instituicao)}</div><div class="m">${esc(p["O que falta"])}</div></div><div class="r">${prPill(p.Prioridade)}</div></a>`}).join("")||vazio("Nada pendente")}
-      ${RAD.length?`<a class="row" href="#pendencias&radar"><div class="t" style="font-size:13px">Radar</div><div class="r"><span class="ui-count">${RAD.length}</span></div></a>`:""}</div>
+      ${radPend().length?`<a class="row" href="#pendencias&radar"><div class="t" style="font-size:13px">Radar: pistas aguardando decisão</div><div class="r"><span class="ui-count">${radPend().length}</span></div></a>`:""}</div>
     </section>
   </div>
   <section class="sec"><div class="sec-head"><h2>O que mudou</h2><span class="ui-help">últimos registros</span></div>
@@ -367,7 +385,7 @@ function vRelatorio(i){
   <section class="sec" id="s-datas"><div class="sec-head"><h2>Datas</h2></div>
     <div class="ui-card list">${ds.map(d=>`<div class="row dated ${dias(d.dt)<0?"past":""}"><div class="dt">${dshort(d.dt)}<small>${esc(d.Hora||"")}</small></div><div><div style="font-size:13px;font-weight:600">${esc(d.Descricao)}</div><div class="m">${esc(d.Tipo)} · ${esc(d["Origem da data"])}</div></div><div class="r"><span class="ui-chip">${falta(dias(d.dt))}</span></div></div>`).join("")||vazio("Nenhuma data publicada")}</div></section>
   <section class="sec" id="s-falta"><div class="sec-head"><h2>Falta confirmar</h2><span class="ui-help">uso da equipe</span></div>
-    <div class="ui-card list">${pe.map(p=>`<div class="row"><div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}<button class="ui-btn ui-btn-sm noprint" disabled title="A gravação pelo painel entra na próxima etapa">Marcar resolvida</button></div></div>`).join("")||vazio("Nada pendente")}</div></section>
+    <div class="ui-card list">${pe.map(p=>`<div class="row"><div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}<button class="ui-btn ui-btn-sm noprint" data-res="${esc(p.ID)}">Marcar resolvida</button></div></div>`).join("")||vazio("Nada pendente")}</div></section>
   <section class="sec" id="s-hist"><div class="sec-head"><h2>Histórico de mudanças</h2></div>
     <div class="ui-card list">${nv.map(n=>`<div class="row dated"><div class="dt">${esc(n.Data.slice(0,5))}<small>${esc(n.Data.slice(6))}</small></div><div><div style="font-size:13px">${esc(n["O que mudou"])}</div><div class="m">${esc(n.Fonte)}</div></div><div></div></div>`).join("")||vazio("Sem registros")}</div></section>`}
 function filtraCursos(){
@@ -465,17 +483,21 @@ function vCalendario(){
     ${x.ds.map(d=>{const i=instById(d.Instituicao);return `<a class="row dated ${dias(d.dt)<0?"past":""}" href="${i?link(i)+"&datas":"#calendario"}"><div class="dt">${dshort(d.dt)}<small>${esc(d.Hora||"")}</small></div><div><div style="font-size:13px"><b>${esc(i?i.Sigla:d.Instituicao)}</b> · ${esc(d.Descricao)}</div><div class="m">${esc(d.Tipo)} · ${esc(d["Origem da data"])}</div></div><div class="r"><span class="ui-chip">${falta(dias(d.dt))}</span></div></a>`}).join("")}</section>`).join(""):`<div class="ui-card">${vazio("Nenhuma data com esse filtro")}</div>`}`}
 
 /* ================= PENDÊNCIAS E RADAR ================= */
-let penVer="abertas";
+let penVer="abertas", radVer="abertas";
 function vPendencias(foco){
   const ord={Alta:0,"Média":1,Baixa:2};
   const lista=PEN.filter(p=>penVer==="todas"||p.Situacao!=="Resolvida").sort((a,b)=>(a.Situacao==="Resolvida")-(b.Situacao==="Resolvida")||ord[a.Prioridade]-ord[b.Prioridade]);
   const pa=penAbertas();
   return `<div class="page-head"><div><div class="ph-title">Pendências e radar</div><div class="ui-help">O que a equipe ainda precisa conferir e as pistas de notícias que aguardam decisão.</div></div></div>
-  ${sum([["Prioridade alta",pa.filter(x=>x.Prioridade==="Alta").length],["Prioridade média",pa.filter(x=>x.Prioridade==="Média").length],["Prioridade baixa",pa.filter(x=>x.Prioridade==="Baixa").length],["Pistas no radar",RAD.length]])}
+  ${sum([["Prioridade alta",pa.filter(x=>x.Prioridade==="Alta").length],["Prioridade média",pa.filter(x=>x.Prioridade==="Média").length],["Prioridade baixa",pa.filter(x=>x.Prioridade==="Baixa").length],["Pistas aguardando decisão",radPend().length]])}
   <section class="sec"><div class="sec-head"><h2>Pendências</h2><div class="ui-seg"><button class="ui-seg-btn ${penVer==="abertas"?"is-active":""}" data-pv="abertas">Abertas</button><button class="ui-seg-btn ${penVer==="todas"?"is-active":""}" data-pv="todas">Todas</button></div></div>
-    <div class="ui-card list">${lista.map(p=>{const i=instById(p.Instituicao);return `<div class="row"><div><div class="t" style="font-size:13px">${i?`<a href="${link(i)}">${esc(i.Sigla)}</a>`:esc(p.Instituicao)}</div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}${p.Situacao==="Resolvida"?`<span class="ui-pill ui-pill-ok">Resolvida</span>`:`<button class="ui-btn ui-btn-sm" disabled title="A gravação pelo painel entra na próxima etapa">Marcar resolvida</button>`}</div></div>`}).join("")||vazio("Nada pendente")}</div></section>
-  <section class="sec" id="s-radar"><div class="sec-head"><h2>Radar</h2><span class="ui-help">pistas de fontes não oficiais</span></div>
-    <div class="ui-card list">${RAD.map(r=>`<div class="row"><div><div class="t" style="font-size:13px">${esc(r.Instituicao)} <small>${esc(r.Data)}</small></div><div style="font-size:13px">${esc(r["O que diz a pista"])}</div><a class="ui-link" href="${esc(safe(r.Link))}" target="_blank" rel="noopener">${esc(r.Veiculo)}</a></div><div class="r"><button class="ui-btn ui-btn-sm" disabled>Acompanhar</button><button class="ui-btn ui-btn-sm" disabled>Descartar</button></div></div>`).join("")||vazio("Nenhuma pista no radar","A tarefa automática acrescenta aqui o que encontrar em notícias e ainda não estiver confirmado na fonte oficial.")}</div></section>`}
+    <div class="ui-card list">${lista.map(p=>{const i=instById(p.Instituicao);return `<div class="row"><div><div class="t" style="font-size:13px">${i?`<a href="${link(i)}">${esc(i.Sigla)}</a>`:esc(p.Instituicao)}</div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}${p.Situacao==="Resolvida"?`<span class="ui-pill ui-pill-ok" title="${esc([p["Resolvido por"],p["Resolvido em"]].filter(Boolean).join(" · "))}">Resolvida</span>`:`<button class="ui-btn ui-btn-sm" data-res="${esc(p.ID)}">Marcar resolvida</button>`}</div></div>`}).join("")||vazio("Nada pendente")}</div></section>
+  <section class="sec" id="s-radar"><div class="sec-head"><h2>Radar</h2><div class="ui-seg"><button class="ui-seg-btn ${radVer==="abertas"?"is-active":""}" data-rv="abertas">Aguardando e acompanhando</button><button class="ui-seg-btn ${radVer==="todas"?"is-active":""}" data-rv="todas">Todas</button></div></div>
+    <div class="ui-help">Pistas de fontes não oficiais. <b>Confirmada</b> quer dizer que a equipe achou a informação na fonte oficial; o dado entra no painel na próxima verificação da tarefa.</div>
+    <div class="ui-card list">${radLista().map(({r,k})=>{const i=instById(r.Instituicao);const d=r.Decisao;return `<div class="row"><div><div class="t" style="font-size:13px">${i?`<a href="${link(i)}">${esc(i.Sigla)}</a>`:esc(r.Instituicao)} <small>${esc(r.Data)}</small></div><div style="font-size:13px">${esc(r["O que diz a pista"])}</div><a class="ui-link" href="${esc(safe(r.Link))}" target="_blank" rel="noopener">${esc(r.Veiculo||"Abrir notícia")}</a>${d?`<div class="dec">Decisão: <b>${esc(d)}</b>${r["Decidido por"]?" · "+esc(r["Decidido por"]):""}${r["Decidido em"]?" · "+esc(r["Decidido em"]):""}</div>`:""}</div>
+      <div class="r">${["Acompanhar","Descartada","Confirmada"].filter(x=>x!==d).map(x=>`<button class="ui-btn ui-btn-sm" data-rad="${k}" data-dec="${x}">${x==="Descartada"?"Descartar":x}</button>`).join("")}</div></div>`}).join("")||vazio(RAD.length?"Nenhuma pista aguardando decisão":"Nenhuma pista no radar","A tarefa automática acrescenta aqui o que encontrar em notícias e ainda não estiver confirmado na fonte oficial.")}</div></section>`}
+function radPend(){return RAD.filter(r=>!r.Decisao)}
+function radLista(){const o={"":0,Acompanhar:1,Confirmada:2,Descartada:3};return RAD.map((r,k)=>({r,k})).filter(({r})=>radVer==="todas"||!r.Decisao||r.Decisao==="Acompanhar").sort((a,b)=>(o[a.r.Decisao]??0)-(o[b.r.Decisao]??0))}
 
 /* ================= navegação ================= */
 const SECOES=[["inicio","Início"],["instituicoes","Instituições"],["busca","Busca por medalha"],["calendario","Calendário"],["pendencias","Pendências"]];
@@ -514,6 +536,9 @@ function bind(){
   const ci=$("#ci");if(ci)ci.onchange=()=>{calInst=ci.value;render()};
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{verPassadas=b.dataset.p==="1";render()});
   document.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>{penVer=b.dataset.pv;render()});
+  document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{radVer=b.dataset.rv;render()});
+  document.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>resolverPendencia(b.dataset.res,b));
+  document.querySelectorAll("[data-rad]").forEach(b=>b.onclick=()=>decidirRadar(+b.dataset.rad,b.dataset.dec,b));
 }
 let ultimaPagina="";
 window.addEventListener("hashchange",()=>{const p=hashInfo().page;const mesma=p===ultimaPagina;ultimaPagina=p;if(!mesma){cursoQ=""}render();if(!hashInfo().anc)window.scrollTo(0,0)});
@@ -573,9 +598,10 @@ async function carregar(){
   finally{$("#btnAtualizar").disabled=false}}
 
 /* ================= senha de entrada ================= */
-// Por enquanto a senha é conferida pelo Apps Script do painel-cto (mesma senha de entrada da equipe).
-// Na etapa 6 este endereço passa a ser o do Apps Script da planilha de vagas olímpicas.
-const WEBAPP="https://script.google.com/macros/s/AKfycbyGeTiejwLpS4g8ihrE2BTTYlpamqRMjSPLSn14--1aKMdiW1xPDBvzeWRP9kt9LQXu/exec";
+// A senha de entrada é conferida pelo Apps Script da planilha de vagas (scripts/Painel.gs).
+const WEBAPP_VAGAS="https://script.google.com/macros/s/AKfycbz1DlZdjBLQ4rVEgOEw2Jo0gSfYcI5L2kPfB1pskdHwrAD-HjJXdulC0sy2t8RfZ86r/exec"; // app da Web do Apps Script da planilha de vagas (scripts/Painel.gs); termina em /exec
+const WEBAPP_PAINELCTO="https://script.google.com/macros/s/AKfycbyGeTiejwLpS4g8ihrE2BTTYlpamqRMjSPLSn14--1aKMdiW1xPDBvzeWRP9kt9LQXu/exec";
+const WEBAPP=WEBAPP_VAGAS||WEBAPP_PAINELCTO; // a entrada usa o script da planilha de vagas (o do painel-cto só se WEBAPP_VAGAS ficar vazio)
 const ENTRADA_DIAS=30, CHAVE="cto-vagas-entrada";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function entradaValida(){const v=store.get(CHAVE,0);return typeof v==="number"&&v>Date.now()}
@@ -588,6 +614,41 @@ async function entrar(ev){ev.preventDefault();const s=$("#gateSenha").value;if(!
   catch(e){$("#gateErr").textContent=e.message||"Erro ao conferir a senha."}
   finally{$("#gateBtn").disabled=false}}
 function abrir(){$("#gate").hidden=true;carregar()}
+
+/* ================= gravação pela equipe (senha de gravação) ================= */
+let senhaGravacao="", pedeSenhaResolve=null, gravando=false;
+async function chamar(corpo){let r;try{r=await fetch(WEBAPP_VAGAS,{method:"POST",body:JSON.stringify(corpo)})}catch(e){throw new Error("Sem conexão com o Apps Script. Confira a internet e tente de novo.")}
+  try{return await r.json()}catch(e){throw new Error("Resposta inesperada do Apps Script.")}}
+function pedirSenha(texto){return new Promise(res=>{pedeSenhaResolve=res;$("#modalErr").textContent=texto||"";$("#modalSenha").value="";$("#modalNome").value=store.get("cto-vagas-nome","");$("#modal").hidden=false;setTimeout(()=>($("#modalNome").value?$("#modalSenha"):$("#modalNome")).focus(),30)})}
+function fecharModal(v){$("#modal").hidden=true;const r=pedeSenhaResolve;pedeSenhaResolve=null;if(r)r(v)}
+$("#modalCancel").onclick=()=>fecharModal(null);
+$("#modal").addEventListener("keydown",e=>{if(e.key==="Escape")fecharModal(null)});
+$("#modalForm").addEventListener("submit",e=>{e.preventDefault();const nome=$("#modalNome").value.trim();
+  if(!nome){$("#modalErr").textContent="Digite o seu nome.";$("#modalNome").focus();return}
+  if(!$("#modalSenha").value){$("#modalErr").textContent="Digite a senha de gravação.";$("#modalSenha").focus();return}
+  store.set("cto-vagas-nome",nome.slice(0,60));fecharModal($("#modalSenha").value)});
+/* faz uma gravação; pede a senha de gravação se ainda não tiver (ou se estiver errada) */
+async function gravar(corpo){
+  if(!WEBAPP_VAGAS)return{ok:false,msg:"A gravação pelo painel ainda não foi ligada (falta o endereço do Apps Script)."};
+  for(let tent=0;tent<3;tent++){
+    if(!senhaGravacao||!store.get("cto-vagas-nome","")){const s=await pedirSenha(tent?"Senha de gravação incorreta. Tente de novo.":"");if(!s)return{ok:false,cancelado:true};senhaGravacao=s}
+    const j=await chamar({...corpo,senha:senhaGravacao,autor:store.get("cto-vagas-nome","")});
+    if(j.erro==="senha"){senhaGravacao="";continue}
+    return j}
+  return{ok:false,msg:"Senha de gravação incorreta."}}
+async function executar(corpo,botao,depois,okMsg){if(gravando)return;gravando=true;if(botao){botao.disabled=true;botao.dataset.txt=botao.textContent;botao.textContent="Gravando…"}
+  try{const j=await gravar(corpo);
+    if(j.ok){depois(j);render();toast(okMsg,j.desfazer?{rotulo:"Desfazer",fn:()=>desfazer(j.desfazer)}:null)}
+    else if(!j.cancelado)toast(j.msg||"Não foi possível gravar.")}
+  catch(e){toast(e.message)}
+  finally{gravando=false;if(botao&&document.body.contains(botao)){botao.disabled=false;botao.textContent=botao.dataset.txt}}}
+function resolverPendencia(id,botao){const p=PEN.find(x=>x.ID===id);if(!p)return;
+  executar({acao:"resolverPendencia",id},botao,j=>{p.Situacao="Resolvida";p["Resolvido por"]=j.por||"";p["Resolvido em"]=j.em||""},"Pendência marcada como resolvida")}
+function decidirRadar(k,dec,botao){const r=RAD[k];if(!r)return;
+  executar({acao:"decidirRadar",id:r.ID||"",data:r.Data,instituicao:r.Instituicao,pista:r["O que diz a pista"],decisao:dec},botao,j=>{r.Decisao=dec;r["Decidido por"]=j.por||"";r["Decidido em"]=j.em||""},"Decisão gravada: "+dec)}
+async function desfazer(id){try{const j=await gravar({acao:"desfazer",id});
+    if(j.ok){toast("Desfeito. Lendo a planilha de novo…");setTimeout(carregar,800)}else if(!j.cancelado)toast(j.msg||"Não foi possível desfazer.")}
+  catch(e){toast(e.message)}}
 $("#gateForm").addEventListener("submit",entrar);
 $("#btnAtualizar").onclick=carregar;
 /* volta à aba depois de 30 min ou mais: lê a planilha de novo */
