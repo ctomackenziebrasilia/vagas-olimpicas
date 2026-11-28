@@ -24,7 +24,7 @@ Painel da equipe do CTO (Centro de Treinamento Olímpico — Colégio Presbiteri
 ## De onde vêm os dados
 Tudo vem ao vivo da planilha Google **"Painel de Vagas Olímpicas"** (conta do CTO), pela consulta pública do Google. O site não guarda dados dentro do arquivo.
 
-- Abas: Instituicoes, Datas, Olimpiadas, Aceites, Novidades, Pendencias, Radar (com a coluna ID) e Registro do painel (criada pelo Apps Script na primeira gravação).
+- Abas: Instituicoes, Datas, Olimpiadas, Aceites, Novidades, Pendencias, Radar (com a coluna ID) Registro do painel (criada pelo Apps Script na primeira gravação) e Varreduras (uma linha por execução da tarefa: buscas feitas, páginas oficiais abertas, estados e olimpíadas cobertos; o painel não lê esta aba).
 - Nomes das abas e cabeçalhos ficam **sem acento**. O site encontra cada coluna pelo título da linha 1; trocar um título quebra a leitura daquela coluna.
 - Colunas de número recebem só o número. Datas no formato DD/MM/AAAA e horas no formato HH:MM.
 

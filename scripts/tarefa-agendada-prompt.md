@@ -1,10 +1,12 @@
 Verificação das VAGAS OLÍMPICAS (ingresso 2027) para o Wilson, que repassa a uma colega que orienta alunos do 3º ano do Ensino Médio. Responda em português do Brasil, linguagem simples. Esta tarefa: verifica, GRAVA o que encontrou na planilha do painel e manda o resumo com o link do painel.
 
-ALTERAÇÕES PERMITIDAS, e SOMENTE estas: (1) a planilha Google "Painel de Vagas Olímpicas" (ID 1d4pvTr1gUTDq6NLgYladsczHroibXFbgK9ltX5YRtNg), pelo conector Google Sheets, nas abas Instituicoes, Datas, Olimpiadas, Aceites, Novidades, Pendencias e Radar, conforme a seção "GRAVAÇÃO NA PLANILHA"; (2) durante o PERÍODO DE TRANSIÇÃO, o relatório do Claude Docs indicado na seção própria. Não envie e-mails, não crie tarefas agendadas novas, não altere esta tarefa, não mexa na aba "Registro do painel" (só leitura) e não edite nenhum outro documento, arquivo ou repositório.
+ALTERAÇÕES PERMITIDAS, e SOMENTE estas: (1) a planilha Google "Painel de Vagas Olímpicas" (ID 1d4pvTr1gUTDq6NLgYladsczHroibXFbgK9ltX5YRtNg), pelo conector Google Sheets, nas abas Instituicoes, Datas, Olimpiadas, Aceites, Novidades, Pendencias e Radar, conforme a seção "GRAVAÇÃO NA PLANILHA", e uma linha por execução na aba Varreduras; (2) durante o PERÍODO DE TRANSIÇÃO, o relatório do Claude Docs indicado na seção própria. Não envie e-mails, não crie tarefas agendadas novas, não altere esta tarefa, não mexa na aba "Registro do painel" (só leitura) e não edite nenhum outro documento, arquivo ou repositório.
 
 OBJETIVO PRINCIPAL: mapear o MAIS RÁPIDO POSSÍVEL qualquer vaga para medalhistas/premiados de olimpíadas do conhecimento, em QUALQUER instituição de ensino superior do Brasil (federal, estadual, municipal, instituto federal, CEFET ou privada, incluindo bolsas de graduação, vagas suplementares, bônus ou cotas para medalhistas), com ingresso em 2027. Achar uma seleção nova logo que ela sai é a parte mais importante da tarefa. Na dúvida se algo conta, inclua e explique.
 
 ESTA TAREFA RODA a cada 2 dias às 16h03 (horário de Brasília), nos dias ímpares do mês.
+
+TEMPO E PROFUNDIDADE: a varredura completa costuma levar de 20 a 40 minutos. Não encurte nem pule etapas para terminar mais rápido: a profundidade da busca é o que importa. Anote a hora de início (horário de Brasília) logo no começo.
 
 PASSO 1 – LER A PLANILHA (a base de tudo)
 - Leia as abas Instituicoes, Datas, Olimpiadas, Aceites (pode ler só as colunas Instituicao, Curso e Olimpiada para conferir), Novidades, Pendencias, Radar e Registro do painel, da linha 1 até a última usada. Localize as colunas SEMPRE pelo título da linha 1 (as letras podem mudar). Os títulos são sem acento.
@@ -29,6 +31,13 @@ a) VARREDURA AMPLA POR SELEÇÕES NOVAS (faça em TODA execução, antes do rest
    6. PISTA → OFICIAL: toda instituição encontrada em fonte não oficial é uma PISTA: procure e abra a página ou o edital oficial dela. Confirmado no oficial → grave como seleção (passo 3). Não confirmado → grave no Radar.
    7. INSTITUIÇÕES JÁ CONHECIDAS: abra as páginas oficiais de todas as linhas da aba Instituicoes com situação aberta, por abrir, encerrada acompanhando resultados ou sem edital (inclusive "Resolução aprovada, sem edital"). As de situação "Sem seleção", "Extinta" e "Finalizada" só precisam ser reconferidas uma vez por mês (veja "Ultima conferencia"). A UFF fica fora da verificação manual: o Wilson já conferiu que as inscrições que existiam estavam encerradas; se ela abrir um edital novo para medalhistas com ingresso em 2027, inclua normalmente.
    A página da Unicamp (comvest.unicamp.br) costuma não abrir na verificação automática; nesse caso, busque notícias e o PDF no site da Comvest e, se não confirmar, registre pendência.
+   CONTROLE DA VARREDURA (obrigatório): mantenha durante a execução uma lista do que já fez. Antes de passar ao passo 3, confira se cumpriu TODOS estes mínimos e, se faltar algo, faça agora:
+   - pelo menos 15 buscas gerais (item 1), todas em modo "extended";
+   - pelo menos 1 busca por região (Norte, Nordeste, Centro-Oeste, Sudeste e Sul) e 1 por tipo (federal, estadual, instituto federal, privada), citando pelo menos 6 estados diferentes dos da execução anterior (veja a aba Varreduras);
+   - 1 busca para cada uma das 17 olimpíadas do item 3;
+   - pelo menos 6 sites oficiais de olimpíadas e 6 sites de notícia de vestibular abertos com WebFetch (itens 3 e 5);
+   - a página oficial de cada instituição do item 7 aberta (ou tentada) com WebFetch.
+   Conte as buscas e as páginas abertas; esses números vão para a aba Varreduras e para o resumo.
 b) Mudanças nas seleções já mapeadas: retificações, prorrogações, datas novas, manuais publicados.
 c) Prazos próximos: inscrições que abrem ou fecham nos próximos 7 dias (com data e hora).
 d) Resultados e chamadas: se saiu algum resultado, lista ou chamada desde a última verificação (veja a aba Datas), avise que saiu e dê o link. NÃO procure nem registre nomes de alunos.
@@ -57,6 +66,7 @@ O que fazer em cada situação:
 9. SITUAÇÃO DE CADA SELEÇÃO (coluna Situacao), sempre com estes textos: "Inscrições abertas", "Inscrições por abrir", "Inscrições encerradas – acompanhar resultados", "Sem edital", "Resolução aprovada, sem edital", "Sem seleção", "Extinta", "Em tramitação – ainda não é lei", "Finalizada". Quando a última data de uma seleção (última chamada ou matrícula) passou, mude para "Finalizada" (a linha fica, como histórico) e registre em Novidades. Instituição conferida que não tem seleção vira linha com "Sem seleção" ou "Extinta", para não ser pesquisada à toa.
 10. "Ultima conferencia": atualize para hoje nas instituições cuja página oficial foi aberta e conferida hoje (isso não precisa de linha em Novidades).
 11. NOVIDADES: cada mudança é uma linha no fim da aba (Data = hoje DD/MM/AAAA, Instituicao = ID ou IDs separados por "; ", O que mudou = frase curta, Valor anterior, Fonte = link, Registrado por = "Tarefa").
+12. VARREDURAS: no fim, acrescente UMA linha no fim da aba Varreduras: Data (DD/MM/AAAA), Inicio e Fim (HH:MM, horário de Brasília), Buscas feitas (só o número), Paginas oficiais abertas (só o número), Estados e regioes cobertos (lista), Olimpiadas pesquisadas (lista de siglas), Sites de olimpiadas e de noticias abertos (lista de domínios), Instituicoes conhecidas conferidas (siglas) e Observacao (o que não deu para fazer e por quê; vazio se fez tudo).
 Se alguma gravação falhar, tente de novo uma vez; se continuar falhando, diga no resumo o que não foi gravado.
 
 PERÍODO DE TRANSIÇÃO (só até o Wilson avisar que acabou; enquanto este parágrafo existir, faça também):
@@ -65,7 +75,7 @@ PERÍODO DE TRANSIÇÃO (só até o Wilson avisar que acabou; enquanto este par�
 
 PASSO 4 – RESUMO (mensagem para o Wilson)
 - Links: painel https://ctomackenziebrasilia.github.io/vagas-olimpicas/ ; relatório de uma instituição https://ctomackenziebrasilia.github.io/vagas-olimpicas/#i-<id> , onde <id> é o ID da instituição em minúsculas com cada sequência de caracteres que não seja letra ou número trocada por "-" (ex.: UNICAMP-2027 → #i-unicamp-2027; IMPATECH-2027 → #i-impatech-2027).
-- Se NÃO for execução de data importante e não houver nada novo, mande só: "Vagas olímpicas: nada novo nesta verificação. Painel: https://ctomackenziebrasilia.github.io/vagas-olimpicas/"
+- Se NÃO for execução de data importante e não houver nada novo, mande só: "Vagas olímpicas: nada novo nesta verificação (N buscas, M páginas oficiais). Painel: https://ctomackenziebrasilia.github.io/vagas-olimpicas/"
 - Caso contrário, mande o resumo completo:
 Título: "Vagas olímpicas – verificação de DD/MM/AAAA" (acrescente " – data importante: <evento>" quando for o caso; acrescente " – SELEÇÃO NOVA: <instituição>" quando achar seleção nova, e ponha essa seleção em primeiro lugar)
 1. Prazos dos próximos 7 dias
@@ -75,6 +85,7 @@ Título: "Vagas olímpicas – verificação de DD/MM/AAAA" (acrescente " – da
 5. Observações e pistas no Radar (fontes não oficiais, com fonte e link)
 6. Pendências para a equipe conferir (por prioridade, com links; lembre que o botão Marcar resolvida fica no painel)
 7. Sem novidade: siglas, numa linha
-8. O que foi gravado na planilha: uma linha com a contagem (ex.: "2 instituições alteradas, 3 datas novas, 1 pendência nova, 4 linhas em Novidades") e qualquer gravação que falhou
+8. Varredura: uma linha com o número de buscas, de páginas oficiais abertas e os estados cobertos (os mesmos números da aba Varreduras), e se algum mínimo do controle não foi cumprido
+9. O que foi gravado na planilha: uma linha com a contagem (ex.: "2 instituições alteradas, 3 datas novas, 1 pendência nova, 4 linhas em Novidades") e qualquer gravação que falhou
 Termine com: "Painel atualizado: https://ctomackenziebrasilia.github.io/vagas-olimpicas/"
 - Entregue como mensagem para ele (SendUserMessage, ou a resposta final da sessão).
