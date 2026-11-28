@@ -307,9 +307,9 @@ function vInicio(){
   <section class="sec">
     <div class="sec-head"><h2>Prazos de inscrição</h2><a class="ui-link" href="#instituicoes">Ver todas as instituições</a></div>
     <div class="ui-card list">${ativas.map(i=>{const p=prazo(i);return `<a class="dl" href="${link(i)}">
-        <div class="n">${p&&p.n>=0?p.n:"–"}<small>${p?(p.n===1?"dia ":"dias ")+p.t:""}</small></div>
+        <div class="n">${p&&p.n>=0?p.n:"–"}<small>${p?(p.n===1?"dia ":"dias ")+p.t:"sem prazo"}</small></div>
         <div><div class="row-t" style="font-size:14px;font-weight:600">${esc(i.Sigla)} <span class="ui-help" style="font-weight:400">${esc(i.Nome)}</span></div>
-          <div class="ui-help">Inscrição ${periodo(i)}${i.Vagas?" · "+esc(i.Vagas)+" vagas":""}${i["Anos de premiacao aceitos"]&&i["Anos de premiacao aceitos"].length<20?" · premiações de "+esc(i["Anos de premiacao aceitos"]):""}</div></div>
+          <div class="ui-help">${periodo(i)?"Inscrição "+periodo(i):"Prazo não informado"}${i.Vagas?" · "+esc(i.Vagas)+" vagas":""}${i["Anos de premiacao aceitos"]&&i["Anos de premiacao aceitos"].length<20?" · premiações de "+esc(i["Anos de premiacao aceitos"]):""}</div></div>
         <div class="r">${pill(i)}</div></a>`}).join("")||vazio("Nenhuma inscrição aberta ou por abrir","Quando um edital sair, ele aparece aqui.")}</div>
   </section>
   <div class="two">
