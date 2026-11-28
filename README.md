@@ -24,19 +24,26 @@ Painel da equipe do CTO (Centro de Treinamento Olímpico — Colégio Presbiteri
 ## De onde vêm os dados
 Tudo vem ao vivo da planilha Google **"Painel de Vagas Olímpicas"** (conta do CTO), pela consulta pública do Google. O site não guarda dados dentro do arquivo.
 
-- Abas: Instituicoes, Datas, Olimpiadas, Aceites, Novidades, Pendencias, Radar.
+- Abas: Instituicoes, Datas, Olimpiadas, Aceites, Novidades, Pendencias, Radar (com a coluna ID) e Registro do painel (criada pelo Apps Script na primeira gravação).
 - Nomes das abas e cabeçalhos ficam **sem acento**. O site encontra cada coluna pelo título da linha 1; trocar um título quebra a leitura daquela coluna.
 - Colunas de número recebem só o número. Datas no formato DD/MM/AAAA e horas no formato HH:MM.
 
 ## Arquivos
 | Arquivo | Para quê |
 |---|---|
-| `index.html` | O painel inteiro (visual e funcionamento). `SHEET_ID` guarda o endereço da planilha; `WEBAPP`, o do Apps Script que confere a senha. |
+| `index.html` | O painel inteiro (visual e funcionamento). `SHEET_ID` guarda o endereço da planilha; `WEBAPP_VAGAS`, o do app da Web do Apps Script. |
+| `scripts/Painel.gs` | Código do Apps Script ligado à planilha (conta do CTO). Confere as senhas e faz as gravações do painel. Depois de mudar o código: Implantar → Gerenciar implantações → lápis → Versão "Nova versão" → Implantar (o endereço continua o mesmo). |
 
-## Senhas
-- **Senha de entrada:** só para ver o painel. Por enquanto é conferida pelo Apps Script do painel-cto (a mesma senha de entrada da equipe). O aparelho lembra por 30 dias; **Sair** apaga.
-- **Senha de gravação:** entra na etapa 6, com o Apps Script desta planilha (botões Marcar resolvida, Acompanhar e Descartar). Até lá, esses botões ficam desativados.
-- A senha só impede o acesso casual: este repositório é público e os dados do painel são informações públicas dos editais.
+## Senhas e gravação
+- **Senha de entrada:** só para ver o painel. O aparelho lembra por 30 dias; **Sair** apaga.
+- **Senha de gravação:** pedida na primeira gravação, junto com o nome de quem grava. O nome fica lembrado no aparelho; a senha, só enquanto a página estiver aberta.
+- As duas são definidas na planilha, no menu **Vagas Olímpicas → Definir senhas do painel** (conta do CTO). Ficam guardadas só no Apps Script, como resumo criptográfico, nunca no site. Depois de 8 senhas erradas, novas tentativas ficam bloqueadas por 15 minutos.
+- O que a equipe grava pelo painel:
+  - **Pendências:** botão **Marcar resolvida** (na página Pendências e em "Falta confirmar" de cada relatório). Grava Situacao = Resolvida, Resolvido por e Resolvido em.
+  - **Radar:** botões **Acompanhar**, **Descartar** e **Confirmada**. Gravam Decisao, Decidido por e Decidido em. A pista é localizada pela coluna **ID** (ou, sem ID, pela data, instituição e texto da pista).
+- Depois de cada gravação aparece **Desfazer** (vale por 72 horas; não desfaz se alguém mexeu nas mesmas células depois).
+- Cada gravação fica anotada na aba **Registro do painel** (quando, quem, ação, item, detalhe).
+- A senha de entrada só impede o acesso casual: este repositório é público e os dados do painel são informações públicas dos editais.
 
 ## Regras
 - Repositório público: nunca enviar dados de alunos nem senhas.
