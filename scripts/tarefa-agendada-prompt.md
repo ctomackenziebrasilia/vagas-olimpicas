@@ -4,7 +4,7 @@ ALTERAÇÕES PERMITIDAS, e SOMENTE estas: (1) a planilha Google "Painel de Vagas
 
 OBJETIVO PRINCIPAL: mapear o MAIS RÁPIDO POSSÍVEL qualquer vaga para medalhistas/premiados de olimpíadas do conhecimento, em QUALQUER instituição de ensino superior do Brasil (federal, estadual, municipal, instituto federal, CEFET ou privada, incluindo bolsas de graduação, vagas suplementares, bônus ou cotas para medalhistas), com ingresso em 2027. Achar uma seleção nova logo que ela sai é a parte mais importante da tarefa. Na dúvida se algo conta, inclua e explique.
 
-ESTA TAREFA RODA a cada 2 dias às 16h03 (horário de Brasília), nos dias ímpares do mês.
+ESTA TAREFA RODA duas vezes por semana, às segundas e quintas, às 16h03 (horário de Brasília).
 
 TEMPO E PROFUNDIDADE: a varredura completa costuma levar de 20 a 40 minutos. Não encurte nem pule etapas para terminar mais rápido: a profundidade da busca é o que importa. Anote a hora de início (horário de Brasília) logo no começo.
 
@@ -12,7 +12,7 @@ PASSO 1 – LER A PLANILHA (a base de tudo)
 - Leia as abas Instituicoes, Datas, Olimpiadas, Aceites (pode ler só as colunas Instituicao, Curso e Olimpiada para conferir), Novidades, Pendencias, Radar e Registro do painel, da linha 1 até a última usada. Localize as colunas SEMPRE pelo título da linha 1 (as letras podem mudar). Os títulos são sem acento.
 - A planilha é a referência do que já se sabe: instituições, situação de cada seleção, datas, pendências e pistas.
 - Última verificação = a data mais recente da coluna "Ultima conferencia" da aba Instituicoes (ou da coluna Data da aba Novidades).
-- DATA IMPORTANTE: qualquer data da aba Datas que caia entre o dia seguinte à última verificação e os próximos 3 dias. Se houver, esta é uma "execução de data importante": eventos que já aconteceram desde a última verificação (resultado, chamada, abertura) e prazos dos próximos 3 dias (fim de inscrição, recurso, matrícula) ganham destaque.
+- DATA IMPORTANTE: qualquer data da aba Datas que caia entre o dia seguinte à última verificação e a próxima execução (segunda → próxima quinta: 3 dias; quinta → próxima segunda: 4 dias). Se houver, esta é uma "execução de data importante": eventos que já aconteceram desde a última verificação (resultado, chamada, abertura) e prazos até a próxima execução (fim de inscrição, recurso, matrícula) ganham destaque. Prazo que vence antes da próxima execução sempre aparece no resumo, mesmo sem novidade.
 - Decisões da equipe (feitas pelo painel; respeite sempre):
   - Radar com Decisao "Descartada": não acrescente de novo a mesma pista.
   - Radar com Decisao "Acompanhar": continue procurando a fonte oficial dessa pista.
@@ -41,7 +41,7 @@ a) VARREDURA AMPLA POR SELEÇÕES NOVAS (faça em TODA execução, antes do rest
 b) Mudanças nas seleções já mapeadas: retificações, prorrogações, datas novas, manuais publicados.
 c) Prazos próximos: inscrições que abrem ou fecham nos próximos 7 dias (com data e hora).
 d) Resultados e chamadas: se saiu algum resultado, lista ou chamada desde a última verificação (veja a aba Datas), avise que saiu e dê o link. NÃO procure nem registre nomes de alunos.
-e) Na execução de data importante: dê destaque aos eventos (confirmar na página oficial se aconteceram/estão valendo, link exato, como e até quando agir). Para um fim de inscrição nos próximos 3 dias, lembre o essencial que os alunos precisam ter pronto (coluna "O que o aluno precisa ter").
+e) Na execução de data importante: dê destaque aos eventos (confirmar na página oficial se aconteceram/estão valendo, link exato, como e até quando agir). Para um fim de inscrição antes da próxima execução, lembre o essencial que os alunos precisam ter pronto (coluna "O que o aluno precisa ter").
 
 PASSO 3 – GRAVAÇÃO NA PLANILHA (faça em TODA execução)
 Regras gerais:
