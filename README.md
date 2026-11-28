@@ -33,6 +33,7 @@ Tudo vem ao vivo da planilha Google **"Painel de Vagas Olímpicas"** (conta do C
 |---|---|
 | `index.html` | O painel inteiro (visual e funcionamento). `SHEET_ID` guarda o endereço da planilha; `WEBAPP_VAGAS`, o do app da Web do Apps Script. |
 | `scripts/Painel.gs` | Código do Apps Script ligado à planilha (conta do CTO). Confere as senhas e faz as gravações do painel. Depois de mudar o código: Implantar → Gerenciar implantações → lápis → Versão "Nova versão" → Implantar (o endereço continua o mesmo). |
+| `scripts/tarefa-agendada-prompt.md` | Cópia do texto da tarefa agendada "Acompanhar vagas olímpicas 2027", que grava na planilha a cada 2 dias. A tarefa em si fica na lista de tarefas agendadas da conta; mudanças são pedidas numa conversa do Projeto "CTO - Vagas Olímpicas". |
 
 ## Senhas e gravação
 - **Senha de entrada:** só para ver o painel. O aparelho lembra por 30 dias; **Sair** apaga.
