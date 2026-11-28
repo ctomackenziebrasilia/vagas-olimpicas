@@ -352,7 +352,9 @@ function vRelatorio(i){
   window._lista="Olimpíadas aceitas – "+i.Sigla+" ("+i.Ciclo+")\n"+sigs.map(s=>s+(nomeOli(s)?" – "+nomeOli(s):"")).join("\n");
   const prem=i["Anos de premiacao aceitos"]||"";const p=prazo(i);
   window._sigsRel=sigs;const selA=medalSel.filter(s=>sigs.includes(s));
-  const toc=[["s-antes","Antes de inscrever"],["s-regras","Regras"],["s-olimp","Olimpíadas aceitas",sigs.length],["s-datas","Datas",ds.length],["s-falta","Falta confirmar",pe.length],["s-hist","Histórico",nv.length]];
+  const naoPub=naoPublicado(i,ds);
+  const fontes=fontesDe(i,ds,ac,nv);
+  const toc=[["s-antes","Antes de inscrever"],["s-regras","Regras"],["s-olimp","Olimpíadas aceitas",sigs.length],["s-datas","Datas",ds.length],["s-falta","Falta confirmar",pe.length+naoPub.length],["s-hist","Histórico",nv.length],["s-fontes","Fontes",fontes.length]];
   return `<div class="noprint"><a class="ui-link" href="#instituicoes">← Instituições</a></div>
   <section class="ui-card rep-head">
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pill(i)}<span class="ui-chip">${esc([i.Tipo,i.UF].filter(Boolean).join(" · "))}</span>${p&&p.n>=0?`<span class="ui-chip">${p.n} dia(s) ${p.t}</span>`:""}</div>
@@ -385,9 +387,31 @@ function vRelatorio(i){
   <section class="sec" id="s-datas"><div class="sec-head"><h2>Datas</h2></div>
     <div class="ui-card list">${ds.map(d=>`<div class="row dated ${dias(d.dt)<0?"past":""}"><div class="dt">${dshort(d.dt)}<small>${esc(d.Hora||"")}</small></div><div><div style="font-size:13px;font-weight:600">${esc(d.Descricao)}</div><div class="m">${esc(d.Tipo)} · ${esc(d["Origem da data"])}</div></div><div class="r"><span class="ui-chip">${falta(dias(d.dt))}</span></div></div>`).join("")||vazio("Nenhuma data publicada")}</div></section>
   <section class="sec" id="s-falta"><div class="sec-head"><h2>Falta confirmar</h2><span class="ui-help">uso da equipe</span></div>
-    <div class="ui-card list">${pe.map(p=>`<div class="row"><div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}<button class="ui-btn ui-btn-sm noprint" data-res="${esc(p.ID)}">Marcar resolvida</button></div></div>`).join("")||vazio("Nada pendente")}</div></section>
+    ${naoPub.length?`<div class="ui-card box"><span class="ui-label">Ainda não publicado pela instituição (ou não conferido)</span><ul style="margin:0;padding-left:20px;display:grid;gap:4px;font-size:13.5px">${naoPub.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    <div class="ui-card list">${pe.map(p=>`<div class="row"><div><div style="font-size:13px">${esc(p["O que falta"])}</div>${p.Link?`<a class="ui-link" href="${esc(safe(p.Link))}" target="_blank" rel="noopener">Abrir fonte</a>`:""}</div><div class="r">${prPill(p.Prioridade)}<button class="ui-btn ui-btn-sm noprint" data-res="${esc(p.ID)}">Marcar resolvida</button></div></div>`).join("")||vazio("Nenhuma pendência da equipe")}</div></section>
   <section class="sec" id="s-hist"><div class="sec-head"><h2>Histórico de mudanças</h2></div>
-    <div class="ui-card list">${nv.map(n=>`<div class="row dated"><div class="dt">${esc(n.Data.slice(0,5))}<small>${esc(n.Data.slice(6))}</small></div><div><div style="font-size:13px">${esc(n["O que mudou"])}</div><div class="m">${esc(n.Fonte)}</div></div><div></div></div>`).join("")||vazio("Sem registros")}</div></section>`}
+    <div class="ui-card list">${nv.map(n=>`<div class="row dated"><div class="dt">${esc(n.Data.slice(0,5))}<small>${esc(n.Data.slice(6))}</small></div><div><div style="font-size:13px">${esc(n["O que mudou"])}</div><div class="m">${esc(n.Fonte)}</div></div><div></div></div>`).join("")||vazio("Sem registros")}</div></section>
+  <section class="sec" id="s-fontes"><div class="sec-head"><h2>Fontes</h2><span class="ui-help">de onde vêm os dados deste relatório</span></div>
+    <div class="ui-card list">${fontes.map(f=>`<div class="row"><div><a class="t" style="font-size:13px" href="${esc(safe(f.url))}" target="_blank" rel="noopener">${esc(f.rotulo)}</a><div class="m" style="overflow-wrap:anywhere">${esc(f.url)}</div></div><div class="r">${f.oficial?`<span class="ui-pill ui-pill-ok">oficial</span>`:`<span class="ui-pill ui-pill-wait">não oficial</span>`}</div></div>`).join("")||vazio("Nenhuma fonte registrada")}</div>
+    <div class="ui-help">Conferido em ${esc(i["Ultima conferencia"]||"—")}. Dados lidos da planilha em ${esc(LIDO)}.</div></section>`}
+/* o que a instituição ainda não publicou (só dados vazios na planilha; nada é deduzido) */
+function naoPublicado(i,ds){const g=grupoI(i);if(g==="lei"||g==="off")return[];const l=[];
+  if(!i["Inscricao inicio"]&&!i["Inscricao fim"])l.push("Datas de inscrição");
+  if(!i.Vagas)l.push("Número de vagas para medalhistas");
+  if(i["Lista de olimpiadas"]!=="Completa")l.push(i["Lista de olimpiadas"]==="Parcial"?"Lista completa de olimpíadas aceitas (só parte foi conferida)":"Lista de olimpíadas aceitas");
+  if(!i["Anos de premiacao aceitos"])l.push("Anos de premiação aceitos");
+  if(!ds.some(d=>/resultado/i.test(d.Tipo||"")))l.push("Data do resultado");
+  if(!ds.some(d=>/chamada|matr/i.test(d.Tipo||"")))l.push("Datas de chamada e matrícula");
+  return l}
+/* todas as fontes citadas na planilha para esta instituição, sem repetir */
+function fontesDe(i,ds,ac,nv){const m=new Map();const add=(url,rotulo,oficial)=>{url=String(url||"").trim();if(!/^https?:\/\//i.test(url)||m.has(url))return;m.set(url,{url,rotulo,oficial})};
+  add(i["Link do edital"],"Edital",true);add(i["Link oficial"],"Página oficial",true);
+  ds.forEach(d=>add(d.Fonte,"Datas: "+(d["Origem da data"]||d.Descricao),true));
+  ac.forEach(a=>add(a.Fonte,"Lista de olimpíadas",true));
+  nv.forEach(n=>add(n.Fonte,"Mudança de "+n.Data,true));
+  PEN.filter(p=>p.Instituicao===i.ID).forEach(p=>add(p.Link,"Pendência "+p.ID,true));
+  const obs=String(i["Observacao (fonte nao oficial)"]||"");(obs.match(/https?:\/\/\S+/g)||[]).forEach(u=>add(u.replace(/[).,;]+$/,""),obs.split(/[:–-]/)[0].trim().slice(0,60)||"Observação",false));
+  return [...m.values()]}
 function filtraCursos(){
   const t=sa(cursoQ.trim());let n=0;
   const sel=medalSel.filter(s=>(window._sigsRel||[]).includes(s)),fora=medalSel.filter(s=>!(window._sigsRel||[]).includes(s));const tem=sel.length>0;
