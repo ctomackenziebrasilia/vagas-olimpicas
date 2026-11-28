@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone-180.png">
 <title>Painel de Vagas Olímpicas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -303,7 +306,7 @@ function vInicio(){
   const pa=penAbertas().sort((a,b)=>({Alta:0,"Média":1,Baixa:2})[a.Prioridade]-({Alta:0,"Média":1,Baixa:2})[b.Prioridade]);
   const nov=[...NOV].reverse().slice(0,4);
   return `
-  <div class="page-head"><div><div class="ph-title">Vagas olímpicas · ${esc(INST[0]?.Ciclo||"")}</div><div class="ui-help">O que precisa de atenção agora e um atalho para responder “minha medalha vale onde?”.</div></div></div>
+  <div class="page-head"><div><div class="ph-title">Vagas olímpicas · ${esc(INST[0]?.Ciclo||"")}</div><div class="ui-help">O que precisa de atenção agora e um atalho para responder “minha medalha vale onde?”.</div></div><div class="pub-link" style="display:flex;gap:8px;flex-wrap:wrap"><a class="ui-btn ui-btn-sm" href="alunos/" target="_blank" rel="noopener">Página dos alunos ↗</a><button type="button" class="ui-btn ui-btn-sm" data-copy-pub>Copiar link para divulgar</button></div></div>
   <form class="ui-card box" id="fbusca" role="search">
     <label class="ui-label" for="hq">Onde a medalha do aluno é aceita?</label>
     <div style="display:flex;gap:8px"><div class="cbx"><input class="ui-input lg" id="hq" placeholder="Digite a olimpíada: OBMEP, OBF, química…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hq-sug"><ul class="sug" id="hq-sug" role="listbox" hidden></ul></div><button class="ui-btn ui-btn-primary" style="height:46px">Buscar</button></div>
@@ -557,6 +560,7 @@ function bind(){
   const iq=$("#iq");if(iq){iq.oninput=()=>{instQ=iq.value;filtraInst()};filtraInst()}
   const q=$("#q");if(q){combo(q,$("#q-sug"),()=>{addMedal(q.value);q.value="";atualizaBusca();q.focus()});bindBusca();if(!medalSel.length)q.focus()}
   const hq=$("#hq");if(hq)combo(hq,$("#hq-sug"),()=>{medalSel=[hq.value];go("#busca")});
+  document.querySelectorAll("[data-copy-pub]").forEach(b=>b.onclick=()=>copiar(new URL("alunos/",location.href.split("#")[0]).href,"Link da página dos alunos copiado"));
   document.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>{document.body.classList.remove("pdf-completo");window.print()});
   document.querySelectorAll("[data-print-full]").forEach(b=>b.onclick=()=>{document.body.classList.add("pdf-completo");window.print()});
   document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{buscaSoAtivas=b.dataset.ba==="1";document.querySelectorAll("[data-ba]").forEach(x=>x.classList.toggle("is-active",x===b));atualizaBusca()});

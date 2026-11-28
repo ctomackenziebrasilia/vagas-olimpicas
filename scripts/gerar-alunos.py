@@ -18,6 +18,19 @@ rep('<div class="ui-app-subtitle">Centro de Treinamento Olímpico · painel da e
     '<div class="ui-app-subtitle">Centro de Treinamento Olímpico · para alunos e famílias</div>')
 rep('<meta name="color-scheme" content="light">',
     '<meta name="color-scheme" content="light">\n<meta name="description" content="Universidades que aceitam medalhas de olimpíadas científicas para ingresso: prazos, regras e cursos. CTO Mackenzie Brasília.">')
+# ícone e prévia de compartilhamento (WhatsApp, redes); a página dos alunos pode aparecer em buscadores
+rep('<meta name="robots" content="noindex">\n<link rel="icon" type="image/png" href="icone.png">\n<link rel="apple-touch-icon" href="icone-180.png">',
+    '<link rel="icon" type="image/png" href="../icone.png">\n<link rel="apple-touch-icon" href="../icone-180.png">\n'
+    '<meta property="og:type" content="website">\n<meta property="og:locale" content="pt_BR">\n'
+    '<meta property="og:title" content="Vagas Olímpicas · CTO Mackenzie Brasília">\n'
+    '<meta property="og:description" content="Onde a sua medalha de olimpíada científica vale vaga na universidade: prazos, regras e cursos, conferidos nos editais oficiais.">\n'
+    '<meta property="og:url" content="https://ctomackenziebrasilia.github.io/vagas-olimpicas/alunos/">\n'
+    '<meta property="og:image" content="https://ctomackenziebrasilia.github.io/vagas-olimpicas/alunos/compartilhar.png">\n'
+    '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+    '<meta name="twitter:card" content="summary_large_image">')
+# sem o atalho "Página dos alunos" do painel da equipe
+h = re.sub(r'<div class="pub-link".*?</div></div>', '</div>', h, count=1, flags=re.S)
+rep('  document.querySelectorAll("[data-copy-pub]").forEach(b=>b.onclick=()=>copiar(new URL("alunos/",location.href.split("#")[0]).href,"Link da página dos alunos copiado"));\n', '')
 # sem senha: tira a tela de entrada e o botão Sair
 h = re.sub(r'<div class="gate" id="gate" hidden>.*?</form></div>\n', '', h, count=1, flags=re.S)
 rep('<button class="ui-btn ui-btn-sm" id="btnSair" title="Pedir a senha de novo neste aparelho">Sair</button>', '')
