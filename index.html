@@ -178,6 +178,10 @@ details.course .in{padding:0 16px 14px}
 .sug li span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sug li[aria-selected="true"],.sug li:hover{background:var(--chip-bg)}
 .print-toc{display:none}
+.print-only{display:none}
+.cpt td{font-size:12px;padding:6px 10px}
+.cpt td.sl{line-height:1.6}
+.cpt b.hit{background:var(--warn-bg);color:var(--warn-ink);padding:0 3px;border-radius:3px}
 .modal{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal form{width:min(400px,100%);background:var(--surface);border-radius:16px;padding:22px;display:grid;gap:10px;box-shadow:var(--shadow-toast)}
 .modal h3{font-size:16px;font-weight:700;color:var(--cto-navy)}
@@ -208,7 +212,7 @@ details.course .in{padding:0 16px 14px}
   .hbtns .ui-btn{height:32px;padding:0 10px}
 }
 @page{margin:14mm}
-@media print{.top,.toc,.bnav,.acts,.filters,.noprint,.gate,.ui-toast,.sug{display:none!important} body{background:#fff;font-size:11pt} .main{padding:0;max-width:none} .ui-card{border-color:#cbd5e1} details.course{break-inside:avoid} details.course>summary .t::before{content:""} .print-toc{display:block;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius-xl)} .print-toc ol{margin:6px 0 0;padding-left:20px} th{-webkit-print-color-adjust:exact;print-color-adjust:exact} .sum .lb,.sum .vl{-webkit-print-color-adjust:exact;print-color-adjust:exact} a{text-decoration:none}}
+@media print{body:not(.pdf-completo) #cursos,body:not(.pdf-completo) #csem{display:none!important} body:not(.pdf-completo) .print-only{display:block} body:not(.pdf-completo) .print-only[hidden]{display:none!important} .cpt tr{break-inside:avoid} .top,.toc,.bnav,.acts,.filters,.noprint,.gate,.ui-toast,.sug{display:none!important} body{background:#fff;font-size:11pt} .main{padding:0;max-width:none} .ui-card{border-color:#cbd5e1} details.course{break-inside:avoid} details.course>summary .t::before{content:""} .print-toc{display:block;padding:12px 16px;border:1px solid var(--line);border-radius:var(--radius-xl)} .print-toc ol{margin:6px 0 0;padding-left:20px} th{-webkit-print-color-adjust:exact;print-color-adjust:exact} .sum .lb,.sum .vl{-webkit-print-color-adjust:exact;print-color-adjust:exact} a{text-decoration:none}}
 </style>
 </head>
 <body>
@@ -360,7 +364,7 @@ function vRelatorio(i){
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pill(i)}<span class="ui-chip">${esc([i.Tipo,i.UF].filter(Boolean).join(" · "))}</span>${p&&p.n>=0?`<span class="ui-chip">${p.n} dia(s) ${p.t}</span>`:""}</div>
     <div><h1 class="rep-title">${esc(i.Sigla)} · ${esc(i.Nome)}</h1><div class="ui-help">${esc(i.Ciclo)}${i.Modalidade?" · "+esc(i.Modalidade):""} · conferido em ${esc(i["Ultima conferencia"]||"—")}</div></div>
     ${sum([["Vagas para medalhistas",esc(i.Vagas||"Não informado"),!i.Vagas],["Inscrição",periodo(i)||"Não divulgada",1],["Premiações aceitas",esc(prem||"—"),1],["Olimpíadas aceitas",sigs.length?sigs.length+" em "+cursos.length+" curso(s)":esc(i["Lista de olimpiadas"]||"—"),1]])}
-    <div class="acts">${i["Link do edital"]?`<a class="ui-btn ui-btn-primary" href="${esc(safe(i["Link do edital"]))}" target="_blank" rel="noopener">Abrir edital</a>`:""}${i["Link oficial"]?`<a class="ui-btn" href="${esc(safe(i["Link oficial"]))}" target="_blank" rel="noopener">Página oficial</a>`:""}${sigs.length?`<button class="ui-btn" data-copy>Copiar lista de olimpíadas</button>`:""}<button class="ui-btn" data-print>Imprimir / PDF</button></div>
+    <div class="acts">${i["Link do edital"]?`<a class="ui-btn ui-btn-primary" href="${esc(safe(i["Link do edital"]))}" target="_blank" rel="noopener">Abrir edital</a>`:""}${i["Link oficial"]?`<a class="ui-btn" href="${esc(safe(i["Link oficial"]))}" target="_blank" rel="noopener">Página oficial</a>`:""}${sigs.length?`<button class="ui-btn" data-copy>Copiar lista de olimpíadas</button>`:""}<button class="ui-btn" data-print title="Uma linha por curso, com as olimpíadas aceitas">Imprimir / PDF</button>${cursos.length?`<button class="ui-btn" data-print-full title="Todas as tabelas de cada curso (níveis, premiações, pontos, observações)">PDF completo</button>`:""}</div>
   </section>
   <nav class="print-toc"><b>Sumário</b><ol>${toc.map(([id,l])=>`<li>${l}</li>`).join("")}</ol><div class="ui-help" style="margin-top:6px">Impresso em ${new Date().toLocaleString("pt-BR")} · dados da planilha lidos em ${esc(LIDO)}</div></nav>
   <nav class="toc" aria-label="Partes do relatório">${toc.map(([id,l,n])=>`<a href="#${slug(i.ID).slice(0)}&${id.slice(2)}" data-to="${id}">${l}${n!==undefined?` <span class="ui-count">${n}</span>`:""}</a>`).join("")}</nav>
@@ -383,6 +387,10 @@ function vRelatorio(i){
         ${c.ol.map((o,k)=>`<tr data-o="${esc(o.Olimpiada)}"><td class="n">${esc(o.Prioridade||k+1)}</td><td><b>${esc(o.Olimpiada)}</b>${o.Afim==="Sim"?' <span class="afim">afim</span>':""}<div class="ui-help">${esc(nomeOli(o.Olimpiada))}</div></td><td>${esc(o["Nivel ou modalidade exigida"]||"—")}</td><td>${esc(o["Premiacoes aceitas"]||"—")}</td><td>${esc(o.Pontos||"—")}</td><td class="ui-help">${esc(o["Observacao do edital"]||"")}</td></tr>`).join("")}
         </tbody></table></div><div class="ui-help" style="margin-top:6px">Fonte: ${esc(c.ol[0].Fonte)}${c.ol[0].Prioridade?" · # = ordem de prioridade no edital":""}</div></div></details>`).join("")}</div>
       <div id="csem" hidden>${vazio("Nenhum curso com esse filtro")}</div>
+      <div class="print-only" id="cursos-print"><div class="ui-help" style="padding:8px 16px">Uma linha por curso, com as olimpíadas na ordem de prioridade do edital. Níveis, premiações e pontos de cada olimpíada estão no PDF completo e no painel.</div>
+        <div class="tw"><table class="cpt"><thead><tr><th>Curso</th><th>Onde / turno</th><th class="n">Vagas</th><th>Olimpíadas aceitas</th></tr></thead><tbody>
+        ${cursos.map(c=>`<tr data-k="${esc(sa(c.curso+" "+c.turno))}" data-s="${esc(" "+c.ol.map(o=>o.Olimpiada).join(" ")+" ")}"><td>${esc(c.curso)}</td><td>${esc(c.turno)}</td><td class="n">${esc(c.vagas||"—")}</td><td class="sl">${c.ol.map(o=>`<b data-o="${esc(o.Olimpiada)}">${esc(o.Olimpiada)}</b>${o.Afim==="Sim"?" (afim)":""}`).join(", ")}</td></tr>`).join("")}
+        </tbody></table></div></div>
     </div>`:`<div class="ui-card">${vazio("Lista ainda não conferida",pe.length?"O que falta está em “Falta confirmar”, mais abaixo.":"")}</div>`}</section>
   <section class="sec" id="s-datas"><div class="sec-head"><h2>Datas</h2></div>
     <div class="ui-card list">${ds.map(d=>`<div class="row dated ${dias(d.dt)<0?"past":""}"><div class="dt">${dshort(d.dt)}<small>${esc(d.Hora||"")}</small></div><div><div style="font-size:13px;font-weight:600">${esc(d.Descricao)}</div><div class="m">${esc(d.Tipo)} · ${esc(d["Origem da data"])}</div></div><div class="r"><span class="ui-chip">${falta(dias(d.dt))}</span></div></div>`).join("")||vazio("Nenhuma data publicada")}</div></section>
@@ -422,6 +430,7 @@ function filtraCursos(){
   document.querySelectorAll("button.sig").forEach(s=>s.setAttribute("aria-pressed",sel.includes(s.dataset.sig)?"true":"false"));
   const ms=$("#msel");if(ms)ms.value=sel.length===1?sel[0]:sel.length>1?"__varias":"";
   const lp=$("#siglimpa");if(lp)lp.hidden=!tem;
+  document.querySelectorAll("#cursos-print tr[data-k]").forEach(r=>{r.hidden=!((!t||r.dataset.k.includes(t))&&(!tem||sel.some(s=>r.dataset.s.includes(" "+s+" "))));r.querySelectorAll("b[data-o]").forEach(b=>b.classList.toggle("hit",tem&&sel.includes(b.dataset.o)))});
   const cs=$("#csem");if(cs)cs.hidden=!!n;
   const r=$("#cres");if(r)r.textContent=tem||t?`${n} curso(s) encontrado(s)${sel.length>1?" (aceitam pelo menos uma das "+sel.length+")":""}${fora.length?" · não aceitas aqui: "+fora.join(", "):""}`:`${document.querySelectorAll("#cursos details").length} cursos`;
   syncUrl();
@@ -548,7 +557,8 @@ function bind(){
   const iq=$("#iq");if(iq){iq.oninput=()=>{instQ=iq.value;filtraInst()};filtraInst()}
   const q=$("#q");if(q){combo(q,$("#q-sug"),()=>{addMedal(q.value);q.value="";atualizaBusca();q.focus()});bindBusca();if(!medalSel.length)q.focus()}
   const hq=$("#hq");if(hq)combo(hq,$("#hq-sug"),()=>{medalSel=[hq.value];go("#busca")});
-  document.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>window.print());
+  document.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>{document.body.classList.remove("pdf-completo");window.print()});
+  document.querySelectorAll("[data-print-full]").forEach(b=>b.onclick=()=>{document.body.classList.add("pdf-completo");window.print()});
   document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{buscaSoAtivas=b.dataset.ba==="1";document.querySelectorAll("[data-ba]").forEach(x=>x.classList.toggle("is-active",x===b));atualizaBusca()});
   const ms=$("#msel");if(ms){ms.onchange=()=>{const fora=medalSel.filter(s=>!(window._sigsRel||[]).includes(s));medalSel=ms.value&&ms.value!=="__varias"?[...fora,ms.value]:fora;filtraCursos()};
     document.querySelectorAll("button.sig").forEach(b=>b.onclick=()=>{const s=b.dataset.sig;medalSel=medalSel.includes(s)?medalSel.filter(x=>x!==s):[...medalSel,s];filtraCursos()});
@@ -680,8 +690,8 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 $("#btnSair").onclick=()=>{store.del(CHAVE);location.reload()};
 /* impressão: abre os cursos recolhidos e fecha de novo depois */
 let abertosAntes=[];
-window.addEventListener("beforeprint",()=>{abertosAntes=[...document.querySelectorAll("details.course")].map(d=>d.open);document.querySelectorAll("details.course").forEach(d=>{if(!d.hidden)d.open=true})});
-window.addEventListener("afterprint",()=>{document.querySelectorAll("details.course").forEach((d,k)=>d.open=!!abertosAntes[k])});
+window.addEventListener("beforeprint",()=>{abertosAntes=[...document.querySelectorAll("details.course")].map(d=>d.open);if(document.body.classList.contains("pdf-completo")||!document.getElementById("cursos-print"))document.querySelectorAll("details.course").forEach(d=>{if(!d.hidden)d.open=true})});
+window.addEventListener("afterprint",()=>{document.querySelectorAll("details.course").forEach((d,k)=>d.open=!!abertosAntes[k]);document.body.classList.remove("pdf-completo")});
 if(entradaValida())abrir();else{$("#gate").hidden=false;setTimeout(()=>$("#gateSenha").focus(),50)}
 </script>
 </body>
