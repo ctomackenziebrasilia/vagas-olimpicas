@@ -18,6 +18,7 @@ rep('<div class="ui-app-subtitle">Centro de Treinamento Olímpico · painel da e
     '<div class="ui-app-subtitle">Centro de Treinamento Olímpico · para alunos e famílias</div>')
 rep('<meta name="color-scheme" content="light">',
     '<meta name="color-scheme" content="light">\n<meta name="description" content="Universidades que aceitam medalhas de olimpíadas científicas para ingresso: prazos, regras e cursos. CTO Mackenzie Brasília.">')
+h = re.sub(r'\n<!--og-equipe-->.*?<!--/og-equipe-->', '', h, count=1, flags=re.S)
 # ícone e prévia de compartilhamento (WhatsApp, redes); a página dos alunos pode aparecer em buscadores
 rep('<meta name="robots" content="noindex">\n<link rel="icon" type="image/png" href="icone.png">\n<link rel="apple-touch-icon" href="icone-180.png">',
     '<link rel="icon" type="image/png" href="../icone.png">\n<link rel="apple-touch-icon" href="../icone-180.png">\n'
