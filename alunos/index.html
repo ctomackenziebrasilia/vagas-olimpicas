@@ -236,7 +236,7 @@ details.course .in{padding:0 16px 14px}
   <nav class="tabs" aria-label="Seções" id="tabs"></nav>
 </div></header>
 <main class="main" id="view"></main>
-<footer class="noprint" style="max-width:1120px;margin:0 auto;padding:0 20px 90px;font-size:12px;color:var(--muted);line-height:1.6">Página do Centro de Treinamento Olímpico do Colégio Presbiteriano Mackenzie Brasília. As informações vêm dos editais e páginas oficiais das instituições e são conferidas duas vezes por semana. <b>Antes de se inscrever, confira sempre o edital oficial</b>: datas e regras podem mudar. Notícias de fontes não oficiais aparecem marcadas como tal.</footer>
+<footer class="noprint" style="max-width:1120px;margin:0 auto;padding:0 20px 90px;font-size:12px;color:var(--muted);line-height:1.6">Página do Centro de Treinamento Olímpico do Colégio Presbiteriano Mackenzie Brasília. As informações vêm dos editais e páginas oficiais das instituições e são conferidas uma vez por semana. <b>Antes de se inscrever, confira sempre o edital oficial</b>: datas e regras podem mudar. Notícias de fontes não oficiais aparecem marcadas como tal.</footer>
 <nav class="bnav" aria-label="Seções" id="bnav"></nav>
 <div class="ui-toast" id="toast" role="status"><span class="ui-toast-dot"></span><span id="toastmsg"></span><button type="button" id="toastbtn" hidden></button></div>
 
@@ -599,7 +599,7 @@ async function carregar(){
     D=d;INST=tab(d.Instituicoes);DATAS=tab(d.Datas);ACE=tab(d.Aceites);OLI=tab(d.Olimpiadas);NOV=tab(d.Novidades);PEN=[];RAD=[];
     lidoEm=Date.now();LIDO=new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
     $("#status").innerHTML=`<span class="ui-status-dot"></span>Atualizado em ${esc(LIDO)}`;
-    $("#status").title="Informações dos editais oficiais, conferidas duas vezes por semana pela equipe do CTO.";
+    $("#status").title="Informações dos editais oficiais, conferidas uma vez por semana pela equipe do CTO.";
     ultimaPagina=hashInfo().page;render()}
   catch(e){$("#status").innerHTML='<span class="ui-status-dot" style="background:#ef4444"></span>sem dados';
     $("#view").innerHTML=`<div class="ui-alert ui-alert-error"><b>Não foi possível carregar as informações.</b> ${esc(e.message||"")}. Confira a internet e clique em Atualizar.</div>`}

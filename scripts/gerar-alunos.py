@@ -82,12 +82,12 @@ rep('Junte as medalhas do aluno e veja', 'Junte as suas medalhas e veja')
 rep('<b>Não foi possível ler a planilha.</b>', '<b>Não foi possível carregar as informações.</b>')
 rep('$("#status").innerHTML=`<span class="ui-status-dot"></span>Planilha lida em ${esc(LIDO)}`;', '$("#status").innerHTML=`<span class="ui-status-dot"></span>Atualizado em ${esc(LIDO)}`;')
 rep('$("#status").title="Os dados vêm ao vivo da planilha “Painel de Vagas Olímpicas”. Clique em Atualizar para ler de novo.";',
-    '$("#status").title="Informações dos editais oficiais, conferidas duas vezes por semana pela equipe do CTO.";')
+    '$("#status").title="Informações dos editais oficiais, conferidas uma vez por semana pela equipe do CTO.";')
 rep('Dados lidos da planilha em ${esc(LIDO)}.', 'Página atualizada em ${esc(LIDO)}.')
 rep('title="Ler a planilha de novo">Atualizar</button>', 'title="Carregar de novo">Atualizar</button>')
 # rodapé com aviso
 rep('<nav class="bnav" aria-label="Seções" id="bnav"></nav>',
-    '<footer class="noprint" style="max-width:1120px;margin:0 auto;padding:0 20px 90px;font-size:12px;color:var(--muted);line-height:1.6">Página do Centro de Treinamento Olímpico do Colégio Presbiteriano Mackenzie Brasília. As informações vêm dos editais e páginas oficiais das instituições e são conferidas duas vezes por semana. <b>Antes de se inscrever, confira sempre o edital oficial</b>: datas e regras podem mudar. Notícias de fontes não oficiais aparecem marcadas como tal.</footer>\n<nav class="bnav" aria-label="Seções" id="bnav"></nav>')
+    '<footer class="noprint" style="max-width:1120px;margin:0 auto;padding:0 20px 90px;font-size:12px;color:var(--muted);line-height:1.6">Página do Centro de Treinamento Olímpico do Colégio Presbiteriano Mackenzie Brasília. As informações vêm dos editais e páginas oficiais das instituições e são conferidas uma vez por semana. <b>Antes de se inscrever, confira sempre o edital oficial</b>: datas e regras podem mudar. Notícias de fontes não oficiais aparecem marcadas como tal.</footer>\n<nav class="bnav" aria-label="Seções" id="bnav"></nav>')
 for proibido in ['Pendencias"', 'data-res=', 'data-rad=', 'Marcar resolvida', 'gateSenha', 'senha de gravação', 'Registro do painel']:
     if proibido in h:
         sys.exit("sobrou conteúdo interno: " + proibido)

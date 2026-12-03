@@ -43,7 +43,7 @@ Tudo vem ao vivo da planilha Google **"Painel de Vagas Olímpicas"** (conta do C
 | `scripts/gerar-alunos.py` | Gera a versão para alunos a partir do painel da equipe, tirando o que é interno. |
 | `icone.png`, `icone-180.png`, `compartilhar-equipe.png`, `alunos/compartilhar.png` | Ícone da aba (selo do CTO) e imagens de prévia quando o link é enviado no WhatsApp ou nas redes. |
 | `scripts/Painel.gs` | Código do Apps Script ligado à planilha (conta do CTO). Confere as senhas e faz as gravações do painel. Depois de mudar o código: Implantar → Gerenciar implantações → lápis → Versão "Nova versão" → Implantar (o endereço continua o mesmo). |
-| `scripts/tarefa-agendada-prompt.md` | Cópia do texto da tarefa agendada "Acompanhar vagas olímpicas 2027", que grava na planilha às segundas e quintas, às 16h03. A tarefa em si fica na lista de tarefas agendadas da conta; mudanças são pedidas numa conversa do Projeto "CTO - Vagas Olímpicas". |
+| `scripts/tarefa-agendada-prompt.md` | Cópia do texto da tarefa agendada "Acompanhar vagas olímpicas 2027", que grava na planilha uma vez por semana, às quartas-feiras, às 08h03. A tarefa em si fica na lista de tarefas agendadas da conta; mudanças são pedidas numa conversa do Projeto "CTO - Vagas Olímpicas". |
 
 ## Senhas e gravação
 - **Senha de entrada:** só para ver o painel. O aparelho lembra por 30 dias; **Sair** apaga.
